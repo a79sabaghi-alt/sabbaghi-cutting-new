@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SABBAGHI"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css">
+<title>SABBAGHI | بهینه‌ساز برش ورق</title>
+</head>
+<body>
+<header><div class="brand">SABBAGHI <span>GUILLOTINE CUTTING</span></div><div class="sub">بهینه‌ساز برش گیوتینی ورق</div></header>
+<main>
+<section class="panel"><h2>۱. مشخصات ورق خام</h2><div class="grid">
+<label>طول ورق (mm)<input id="sheetL" type="number" value="1650" min="1"></label>
+<label>عرض ورق (mm)<input id="sheetW" type="number" value="1250" min="1"></label>
+<label>ضخامت (mm)<input id="thickness" type="number" value="1.2" step="0.01" min="0.01"></label>
+<label>تعداد ورق موجود<input id="stockQty" type="number" value="100" min="1" max="500"></label>
+<label>ضخامت تیغه / Kerf (mm)<input id="kerf" type="number" value="0" min="0" step="0.1"></label>
+<label>جنس ورق<select id="material"><option value="steel" selected>استیل / فولاد ضدزنگ</option><option value="iron">آهن / فولاد معمولی</option><option value="custom">چگالی دلخواه</option></select></label>
+<label>چگالی (kg/m³)<input id="density" type="number" value="7850" min="1" step="1"></label>
+<label>حداکثر طول برش دستگاه (mm)<input id="blade" type="number" value="2500" min="1"></label>
+<label>چرخش قطعات<select id="rotate"><option value="yes">مجاز</option><option value="no">غیرمجاز</option></select></label>
+</div><p class="hint">با انتخاب جنس، چگالی به‌صورت خودکار تنظیم می‌شود؛ در حالت «چگالی دلخواه» می‌توانید مقدار را دستی وارد کنید.</p></section>
+<section class="panel"><div class="sectionhead"><h2>۲. قطعات سفارش</h2><button id="addPart" class="secondary">+ افزودن قطعه</button></div>
+<div class="tablewrap"><table><thead><tr><th>کد</th><th>طول</th><th>عرض</th><th>تعداد</th><th>چرخش</th><th></th></tr></thead><tbody id="parts"></tbody></table></div>
+<p class="hint">ابعاد بر حسب میلی‌متر است. اگر چرخش هر قطعه روی «پیش‌فرض» باشد، تنظیم کلی بالا اعمال می‌شود.</p>
+</section>
+<button id="calculate" class="primary">محاسبه و ترسیم نقشه برش</button>
+<div id="status" role="status"></div>
+<section id="results" class="hidden">
+<div class="stats" id="stats"></div>
+<section class="panel"><h2>خلاصه قطعات</h2><div class="tablewrap"><table><thead><tr><th>کد</th><th>درخواستی</th><th>تولید</th><th>باقی‌مانده</th><th>جهت</th></tr></thead><tbody id="summary"></tbody></table></div></section>
+<section class="panel"><div class="sectionhead"><h2>نقشه ورق‌ها</h2><button id="print" class="secondary">چاپ / PDF</button></div><div id="maps"></div></section>
+<section class="panel"><h2>یادآوری فنی</h2><p class="hint">این نسخه آزمایشی، الگوی نواری/گیوتینی را با چند اولویت و حالت چرخش بررسی می‌کند. قبل از استفاده تولیدی، مسیر و ترتیب برش هر نقشه باید توسط اپراتور و مسئول فنی تأیید شود.</p></section>
+</section>
+</main><footer>SABBAGHI • بهینه‌ساز برش ورق • داده‌ها فقط روی همین دستگاه ذخیره می‌شوند</footer>
+<script src="app.js"></script>
+</body></html>

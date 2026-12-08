@@ -1,0 +1,100 @@
+:root{font-family:Tahoma,Arial,sans-serif;color:#172033;background:#f1f5f9}*{box-sizing:border-box}body{margin:0;padding:0 0 30px}header{background:linear-gradient(115deg,#07172b,#0f766e);color:#fff;padding:22px max(16px,calc((100% - 900px)/2));border-bottom:4px solid #f59e0b}.brand{font-size:25px;font-weight:900;letter-spacing:1.5px;color:#f8fafc}.brand span{font-size:10px;color:#fbbf24;display:inline-block;margin-right:8px}.sub{margin-top:7px;color:#cbd5e1;font-size:14px}main{max-width:900px;margin:18px auto;padding:0 12px}.panel{background:#fff;border:1px solid #dbe3ec;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 3px 12px #0f172a0a}h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{font-size:12px;color:#475569;display:flex;flex-direction:column;gap:6px}input,select{width:100%;padding:11px 9px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;font-size:14px;background:white;color:#0f172a}input[readonly]{background:#f1f5f9;color:#475569}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.sectionhead h2{margin:0 0 12px}.primary,.secondary,.delete{border:0;border-radius:10px;padding:13px 16px;font:inherit;font-weight:bold;cursor:pointer}.primary{width:100%;background:linear-gradient(90deg,#0f766e,#0e7490);color:white;margin:4px 0 12px;font-size:16px}.secondary{background:#e2e8f0;color:#0f172a;padding:9px 12px;font-size:12px}.delete{background:#fee2e2;color:#991b1b;padding:7px 10px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:center;border-bottom:1px solid #e2e8f0;padding:8px 5px;font-size:12px}th{background:#f8fafc;color:#475569}td input,td select{min-width:65px;padding:8px 5px}.hint{font-size:12px;line-height:1.9;color:#64748b;margin:10px 0 0}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:13px}.stat b{display:block;color:#0f766e;font-size:21px;margin-bottom:5px}.stat span{font-size:11px;color:#64748b}.mapcard{border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:12px 0;break-inside:avoid}.maptitle{font-weight:bold;margin-bottom:10px}.mapsvg{width:100%;height:auto;display:block;background:#f8fafc;border:1px solid #94a3b8}.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:11px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:4px}.hidden{display:none}#status{font-size:13px;margin:8px 2px;color:#0f766e;white-space:pre-wrap}footer{text-align:center;color:#64748b;font-size:11px;padding:18px}@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}@media print{header,footer,.primary,.secondary,#status{display:none!important}body{background:#fff}main{max-width:none;margin:0}.panel,.mapcard{box-shadow:none;break-inside:avoid}.hidden{display:block}}
+/* SABBAGHI PREMIUM INDUSTRIAL HEADER */
+header {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 27px 16px 23px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #344451 0%, transparent 58%),
+    linear-gradient(145deg, #080d13 0%, #1b252e 48%, #080d13 100%);
+  border-bottom: 3px solid #12c9bd;
+  box-shadow: 0 7px 22px #0005;
+}
+
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .13;
+  background: repeating-linear-gradient(
+    125deg,
+    transparent 0px,
+    transparent 5px,
+    #d7e2e8 6px,
+    transparent 7px
+  );
+}
+
+header::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border: 1px solid #20d8d0;
+  border-radius: 50%;
+  right: -100px;
+  top: -110px;
+  box-shadow: 0 0 35px #0bb9b044;
+  pointer-events: none;
+}
+
+.brand {
+  position: relative;
+  z-index: 1;
+  direction: ltr;
+  font-size: clamp(29px, 8vw, 43px);
+  font-weight: 1000;
+  letter-spacing: 4px;
+  color: #dce5eb;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #aebdc7 38%,
+    #f4f7f8 52%,
+    #778994 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 3px 12px #00cfc533;
+}
+
+.brand span {
+  display: block;
+  margin: 8px 0 0;
+  font-size: 9px;
+  letter-spacing: 4px;
+  font-weight: 700;
+  color: #20d5cb;
+  -webkit-text-fill-color: #20d5cb;
+}
+
+.sub {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  color: #d3dde4;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .3px;
+}
+
+@media (max-width: 380px) {
+  header {
+    padding: 22px 12px 19px;
+  }
+  .brand {
+    letter-spacing: 2px;
+  }
+}
+
+/* SABBAGHI raised colorful buttons */
+.primary,.secondary,.delete{border:0;border-radius:12px;font-weight:800;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease;box-shadow:0 5px 0 #0002,0 8px 16px #0f172a20;text-shadow:0 1px 1px #0002}
+.primary{background:linear-gradient(135deg,#12b8aa,#087e91 55%,#155eaa);color:#fff;border:1px solid #42d6cb}
+.secondary{background:linear-gradient(135deg,#2563eb,#0e7490);color:#fff;border:1px solid #60a5fa}
+.delete{background:linear-gradient(135deg,#fb7185,#dc2626);color:#fff;border:1px solid #fda4af}
+.primary:hover,.secondary:hover,.delete:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 7px 0 #0002,0 12px 20px #0f172a25}
+.primary:active,.secondary:active,.delete:active{transform:translateY(3px);box-shadow:0 2px 0 #0002,0 4px 8px #0f172a20}
+.primary:focus-visible,.secondary:focus-visible,.delete:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
