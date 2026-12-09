@@ -1,1 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="t d"><title id="t">Industrial guillotine shear</title><desc id="d">Blue and brushed steel sheet metal guillotine shear in a factory</desc><defs><linearGradient id="steel" x2="0" y2="1"><stop stop-color="#f8fafc"/><stop offset=".45" stop-color="#94a3b8"/><stop offset="1" stop-color="#334155"/></linearGradient><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#38bdf8"/><stop offset=".5" stop-color="#075985"/><stop offset="1" stop-color="#0f172a"/></linearGradient><linearGradient id="blade" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#64748b"/></linearGradient></defs><rect width="1200" height="360" fill="#081521"/><g opacity=".18" stroke="#94a3b8" stroke-width="3"><path d="M0 50H1200M0 100H1200M0 150H1200M0 200H1200M0 250H1200M100 0V360M250 0V360M950 0V360M1100 0V360"/></g><text x="600" y="82" text-anchor="middle" font-family="Arial,sans-serif" font-size="76" font-weight="900" letter-spacing="10" fill="#e2e8f0" stroke="#0ea5e9" stroke-width="2" paint-order="stroke">SABBAGHI</text><g transform="translate(95 112)"><path d="M40 190H1030L1080 226H0Z" fill="#111827" stroke="#64748b" stroke-width="5"/><path d="M90 62H980L1030 190H42Z" fill="url(#blue)" stroke="#38bdf8" stroke-width="5"/><path d="M130 80H930V142H130Z" fill="url(#steel)" stroke="#cbd5e1" stroke-width="4"/><path d="M135 145H925L900 172H160Z" fill="url(#blade)" stroke="#e2e8f0" stroke-width="3"/><path d="M160 175H900L950 198H110Z" fill="#64748b" opacity=".8"/><path d="M80 190H1010V222H80Z" fill="#0f172a" stroke="#94a3b8" stroke-width="4"/><path d="M205 220V250M875 220V250" stroke="#94a3b8" stroke-width="18"/><path d="M180 250H270M830 250H920" stroke="#475569" stroke-width="16"/><path d="M25 90H105V190H25Z" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/><rect x="38" y="102" width="54" height="35" rx="4" fill="#0ea5e9"/><circle cx="53" cy="158" r="9" fill="#ef4444"/><circle cx="80" cy="158" r="9" fill="#22c55e"/><path d="M170 145H910" stroke="#facc15" stroke-width="10" stroke-dasharray="24 13"/><path d="M270 190L840 190L790 211H320Z" fill="#cbd5e1" opacity=".8"/></g><path d="M0 330H1200" stroke="#0ea5e9" stroke-width="4" opacity=".7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">دستگاه گیوتین صنعتی برش ورق</title><desc id="desc">تصویر صنعتی دستگاه گیوتین ورق با بدنه آبی، تیغه فولادی و میز برش</desc>
+<defs>
+ <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#38bdf8"/><stop offset=".48" stop-color="#087eaa"/><stop offset="1" stop-color="#102b42"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+ <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#334155"/><stop offset="1" stop-color="#0b1220"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<ellipse cx="600" cy="315" rx="480" ry="22" fill="#020617" opacity=".8"/>
+<path d="M110 276H1090L1140 305H65Z" fill="#111827" stroke="#64748b" stroke-width="5"/>
+<path d="M150 260H1050V286H150Z" fill="url(#metal)" stroke="#94a3b8" stroke-width="4"/>
+<path d="M205 84H995L1060 260H145Z" fill="url(#frame)" stroke="#38bdf8" stroke-width="6"/>
+<path d="M255 104H945L990 166H210Z" fill="#0b2235" stroke="#7dd3fc" stroke-width="4"/>
+<path d="M275 116H925L955 151H245Z" fill="url(#metal)" stroke="#e2e8f0" stroke-width="3"/>
+<path d="M255 164H945L910 190H290Z" fill="url(#dark)" stroke="#94a3b8" stroke-width="3"/>
+<path d="M290 190H910L875 211H325Z" fill="url(#metal)" stroke="#f8fafc" stroke-width="3"/>
+<path d="M315 213H885L930 260H270Z" fill="#475569" stroke="#94a3b8" stroke-width="4"/>
+<path d="M345 215H855L830 232H370Z" fill="#e2e8f0" opacity=".9"/>
+<path d="M185 260V298M1015 260V298" stroke="#64748b" stroke-width="24"/>
+<path d="M145 300H235M965 300H1055" stroke="#94a3b8" stroke-width="15" stroke-linecap="round"/>
+<path d="M150 86H225V260H150Z" fill="#0f172a" stroke="#38bdf8" stroke-width="5"/>
+<rect x="164" y="105" width="47" height="33" rx="5" fill="#082f49" stroke="#7dd3fc" stroke-width="3"/>
+<circle cx="178" cy="166" r="9" fill="#ef4444"/><circle cx="204" cy="166" r="9" fill="#22c55e"/>
+<path d="M250 174H950" stroke="#facc15" stroke-width="7" stroke-dasharray="22 12"/>
+<path d="M330 260L870 260L915 276H285Z" fill="#dbeafe" opacity=".7"/>
+<path d="M200 70H1000" stroke="#67e8f9" stroke-width="5" opacity=".65" filter="url(#glow)"/>
+<path d="M60 330H1140" stroke="#06b6d4" stroke-width="3" opacity=".7"/>
+</svg>
