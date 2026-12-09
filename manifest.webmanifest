@@ -1,6 +1,6 @@
 {
-  "name": "SABBAGHI NIK CUT | بهینه‌ساز برش گیوتینی",
-  "short_name": "NIK CUT",
+  "name": "OPTIMIZE CUTTING",
+  "short_name": "OPTIMIZE CUTTING",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./?app=1",
@@ -28,5 +28,5 @@
       "purpose": "maskable"
     }
   ],
-  "description": "بهینه‌ساز برش گیوتینی ورق SABBAGHI"
+  "description": "SABBAGHI guillotine sheet cutting optimizer"
 }
