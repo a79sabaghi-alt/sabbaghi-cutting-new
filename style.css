@@ -105,3 +105,33 @@ header.hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;b
 .hero-brand{direction:ltr;font-family:Arial,sans-serif;font-size:clamp(42px,10vw,76px);font-weight:1000;letter-spacing:clamp(3px,1vw,9px);line-height:1.05;color:#e8eef3;text-shadow:0 2px 0 #64748b,0 5px 0 #263746,0 8px 22px #00bde588}
 .hero-machine{display:block;width:min(100%,900px);height:auto;max-height:160px;object-fit:contain;margin:6px auto 0;filter:drop-shadow(0 8px 12px #0009)}
 @media(max-width:480px){header.hero{min-height:165px;padding:16px 8px 8px}.hero-brand{font-size:clamp(35px,10vw,48px);letter-spacing:3px}.hero-machine{max-height:105px;margin-top:3px}}
+
+
+/* Approved SABBAGHI CUTTING photographic masthead */
+header.hero{
+  display:block;
+  width:100%;
+  min-height:0;
+  padding:0;
+  margin:0;
+  overflow:hidden;
+  line-height:0;
+  background:#050a10;
+  border:0;
+  border-bottom:4px solid #08b8d0;
+  box-shadow:0 8px 26px #02061755;
+}
+header.hero::before,header.hero::after{display:none}
+.hero-banner{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:none;
+  margin:0 auto;
+  object-fit:contain;
+  filter:none;
+}
+@media(max-width:480px){
+  header.hero{min-height:0;padding:0}
+  .hero-banner{width:100%;height:auto}
+}
