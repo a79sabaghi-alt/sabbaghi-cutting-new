@@ -98,3 +98,10 @@ header::after {
 .primary:hover,.secondary:hover,.delete:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 7px 0 #0002,0 12px 20px #0f172a25}
 .primary:active,.secondary:active,.delete:active{transform:translateY(3px);box-shadow:0 2px 0 #0002,0 4px 8px #0f172a20}
 .primary:focus-visible,.secondary:focus-visible,.delete:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
+
+/* SABBAGHI NIK CUT - app-style industrial masthead */
+header.hero{position:relative;isolation:isolate;overflow:hidden;min-height:230px;padding:22px 14px 12px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#263d50 0%,#101b27 55%,#050a10 100%);border-bottom:4px solid #08b8d0;box-shadow:0 8px 26px #02061755}
+header.hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;background:repeating-linear-gradient(125deg,transparent 0 7px,#cbd5e1 8px,transparent 9px)}
+.hero-brand{direction:ltr;font-family:Arial,sans-serif;font-size:clamp(42px,10vw,76px);font-weight:1000;letter-spacing:clamp(3px,1vw,9px);line-height:1.05;color:#e8eef3;text-shadow:0 2px 0 #64748b,0 5px 0 #263746,0 8px 22px #00bde588}
+.hero-machine{display:block;width:min(100%,900px);height:auto;max-height:160px;object-fit:contain;margin:6px auto 0;filter:drop-shadow(0 8px 12px #0009)}
+@media(max-width:480px){header.hero{min-height:165px;padding:16px 8px 8px}.hero-brand{font-size:clamp(35px,10vw,48px);letter-spacing:3px}.hero-machine{max-height:105px;margin-top:3px}}
