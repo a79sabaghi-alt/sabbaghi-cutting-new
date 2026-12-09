@@ -1,0 +1,16 @@
+{
+  "name": "optimize-cutting",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OPTIMIZE CUTTING - SABBAGHI guillotine sheet cutting optimizer",
+  "scripts": {
+    "build": "node -e \"console.log('Static web assets are in www/')\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}

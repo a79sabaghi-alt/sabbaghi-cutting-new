@@ -1,0 +1,8 @@
+{
+  "appId": "com.sabbaghi.optimizecutting",
+  "appName": "OPTIMIZE CUTTING",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#081521"
+  }
+}
