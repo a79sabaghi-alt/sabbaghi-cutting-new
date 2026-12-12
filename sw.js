@@ -1,4 +1,4 @@
-const CACHE='optimize-cutting-v6';
+const CACHE='optimize-cutting-v7';
 const ASSETS=['./','./index.html','./style.css','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./sabbaghi-guillotine.svg','./sabbaghi-cutting-header.jpg','./brand-banner.svg','./brand-icon.svg','./printer.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
