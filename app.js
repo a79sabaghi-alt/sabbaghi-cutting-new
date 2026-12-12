@@ -18,21 +18,36 @@ function drawMaps(r){const colors=['#bae6fd','#bbf7d0','#fde68a','#fecaca','#ddd
 $('calculate').onclick=calc;
 async function printResults(){
   if(!lastResult){alert('ابتدا محاسبه را انجام دهید تا گزارش و نقشه‌ها آماده چاپ شود.');return}
-  const nativePrint=window.NIKPrinter && typeof window.NIKPrinter.printWebView==='function';
-  if(nativePrint){
-    try{
-      await window.NIKPrinter.printWebView({name:'OPTIMIZE CUTTING - Report and Cutting Maps'});
-      return;
-    }catch(err){
-      console.error('Native print failed; trying browser print:',err);
-    }
+  const stats=$('stats').outerHTML;
+  const summaryPanel=$('results').querySelector('.panel');
+  const mapsPanel=$('mapsPanel').cloneNode(true);
+  const controls=mapsPanel.querySelectorAll('button');
+  controls.forEach(el=>el.remove());
+  const reportHtml=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPTIMIZE CUTTING</title><style>
+    @page{size:A4 landscape;margin:10mm}
+    *{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#111;background:#fff;margin:0;font-size:11pt}
+    h1{font-size:18pt;text-align:center;margin:0 0 5mm;color:#123b60}
+    h2{font-size:14pt;margin:0 0 5mm}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-bottom:7mm}
+    .stat{border:1px solid #aaa;border-radius:5px;padding:3mm;text-align:center;break-inside:avoid}
+    .stat b{display:block;font-size:15pt;margin-bottom:2mm}.stat span{font-size:9pt}
+    table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:2.5mm;text-align:center;font-size:10pt}
+    th{background:#e8eef4}
+    .report-summary{break-after:page;page-break-after:always}
+    #mapsPanel{display:block!important}
+    #mapsPanel h2{margin-bottom:5mm}
+    .mapcard{display:block;width:100%;height:175mm;margin:0;padding:0;border:0;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+    .mapcard:last-child{break-after:auto;page-break-after:auto}
+    .maptitle{font-weight:bold;font-size:14pt;margin-bottom:5mm}
+    .mapsvg{display:block;width:auto;max-width:100%;height:auto;max-height:145mm;margin:0 auto;border:1px solid #555}
+    .legend{display:flex;flex-wrap:wrap;gap:4mm;margin-top:4mm;font-size:9pt}
+    .legend i{display:inline-block;width:3mm;height:3mm;margin-left:1mm}
+  </style></head><body><h1>OPTIMIZE CUTTING | گزارش برش ورق</h1><section class="report-summary">${stats}<h2>خلاصه قطعات</h2>${summaryPanel.innerHTML}</section>${mapsPanel.outerHTML}</body></html>`;
+  if(window.NIKPrinter && typeof window.NIKPrinter.printHtml==='function'){
+    try{await window.NIKPrinter.printHtml({name:'OPTIMIZE CUTTING - Report and Cutting Maps',html:reportHtml});return}
+    catch(err){console.error('Native HTML print failed:',err)}
   }
-  try{
-    window.print();
-  }catch(err){
-    console.error('Browser print failed:',err);
-    alert('چاپ باز نشد. برنامه را یک‌بار ببندید و دوباره امتحان کنید.');
-  }
+  try{window.print()}catch(err){console.error('Browser print failed:',err);alert('چاپ باز نشد. لطفاً دوباره امتحان کنید.')}
 }
 $('print').onclick=printResults;
 $('menuPrint').onclick=()=>{ $('appMenu').hidden=true; $('menuToggle').setAttribute('aria-expanded','false'); printResults(); };
