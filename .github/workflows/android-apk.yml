@@ -6,6 +6,7 @@ on:
     paths:
       - 'index.html'
       - 'app.js'
+      - 'printer-entry.js'
       - 'style.css'
       - 'sw.js'
       - 'manifest.webmanifest'
@@ -31,23 +32,50 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: نصب وابستگی‌ها
+        run: |
+          npm install
+          npm install --no-save sharp
+      - name: ساخت آیکون اختصاصی از تصویر گیوتین
+        run: |
+          mkdir -p resources
+          node <<'NODE'
+          const sharp = require('sharp');
+          (async () => {
+            const meta = await sharp('sabbaghi-cutting-header.jpg').metadata();
+            const side = Math.min(meta.width, meta.height);
+            const left = Math.max(0, Math.round((meta.width - side) / 2));
+            const top = Math.max(0, Math.round(meta.height * 0.16));
+            const height = Math.min(side, meta.height - top);
+            await sharp('sabbaghi-cutting-header.jpg')
+              .extract({ left, top, width: side, height: side })
+              .resize(512, 512, { fit: 'cover' })
+              .png()
+              .toFile('icon-512.png');
+            await sharp('icon-512.png').resize(192, 192).png().toFile('icon-192.png');
+            await sharp('sabbaghi-cutting-header.jpg')
+              .resize(2732, 1536, { fit: 'cover' })
+              .png()
+              .toFile('resources/splash.png');
+            console.log('SABBAGHI image assets generated:', meta.width, 'x', meta.height);
+          })().catch(err => { console.error(err); process.exit(1); });
+          NODE
       - name: آماده‌سازی فایل‌های وب
         run: |
           mkdir -p www
           cp index.html app.js style.css manifest.webmanifest icon-192.png icon-512.png sw.js www/
           cp sabbaghi-*.jpg sabbaghi-*.svg brand-*.svg www/
-      - name: نصب وابستگی‌ها
-        run: npm install
+          test -s www/sabbaghi-cutting-header.jpg
+          test -s www/icon-512.png
+          echo "Web assets:"
+          ls -lh www/sabbaghi-cutting-header.jpg www/icon-192.png www/icon-512.png
       - name: ساخت فایل اتصال چاپ
         run: npm run build
       - name: ساخت پروژه اندروید
         run: npx cap add android
-      - name: تولید آیکون اختصاصی اندروید
+      - name: تولید آیکون و صفحه آغازین اندروید
         run: |
-          mkdir -p resources
           cp icon-512.png resources/icon.png
-          npm install --no-save sharp
-          node -e "require('sharp')('sabbaghi-cutting-header.jpg').resize(2732,1536,{fit:'cover'}).png().toFile('resources/splash.png').then(()=>console.log('Brand assets ready'))"
           npx --yes @capacitor/assets generate --android
       - name: همگام‌سازی افزونه‌های اندروید
         run: npx cap sync android
