@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html app.js style.css manifest.webmanifest icon-192.png icon-512.png sw.js www/
-          cp sabbaghi-*.jpg sabbaghi-*.svg www/
+          cp sabbaghi-*.jpg sabbaghi-*.svg brand-*.svg www/
       - name: نصب وابستگی‌ها
         run: npm install
       - name: ساخت فایل اتصال چاپ
@@ -47,7 +47,7 @@ jobs:
           npm install --no-save sharp
           mkdir -p resources
           node -e "const sharp=require('sharp'); Promise.all([sharp('brand-icon.svg').resize(512,512).png().toFile('resources/icon.png'),sharp('brand-banner.svg').resize(2732,2732,{fit:'contain',background:'#06172d'}).png().toFile('resources/splash.png')]).then(()=>console.log('Brand assets ready'))"
-          npx --yes @capacitor/assets generate --android --assetPath resources
+          npx --yes @capacitor/assets generate --android
       - name: همگام‌سازی افزونه‌های اندروید
         run: npx cap sync android
       - name: ساخت APK
