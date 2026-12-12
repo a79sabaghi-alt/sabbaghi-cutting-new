@@ -1,53 +1,55 @@
 name: Build Android APK
-
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-
+    branches: [ main ]
+    paths:
+      - 'index.html'
+      - 'app.js'
+      - 'style.css'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'icon-*.png'
+      - 'sabbaghi-*.jpg'
+      - 'sabbaghi-*.svg'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/android-apk.yml'
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: دریافت پروژه
         uses: actions/checkout@v4
-
       - name: نصب Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: نصب Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
       - name: آماده‌سازی فایل‌های وب
         run: |
           mkdir -p www
-          cp index.html app.js style.css manifest.webmanifest sabbaghi-cutting-header.jpg sabbaghi-guillotine.svg icon-192.png icon-512.png sw.js www/
-
+          cp index.html app.js style.css manifest.webmanifest icon-192.png icon-512.png sw.js www/
+          cp sabbaghi-*.jpg sabbaghi-*.svg www/
       - name: نصب وابستگی‌ها
         run: npm install
-
-      - name: ساخت پل چاپ و فایل‌های وب
+      - name: ساخت فایل اتصال چاپ
         run: npm run build
-
       - name: ساخت پروژه اندروید
         run: npx cap add android
-
-      - name: همگام‌سازی
+      - name: همگام‌سازی افزونه‌های اندروید
         run: npx cap sync android
-
       - name: ساخت APK
         working-directory: android
         run: ./gradlew assembleDebug
-
-      - name: دریافت فایل APK
+      - name: بارگذاری APK
         uses: actions/upload-artifact@v4
         with:
           name: OPTIMIZE-CUTTING-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
