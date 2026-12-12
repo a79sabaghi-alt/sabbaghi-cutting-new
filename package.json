@@ -4,13 +4,15 @@
   "private": true,
   "description": "OPTIMIZE CUTTING - SABBAGHI guillotine sheet cutting optimizer",
   "scripts": {
-    "build": "node -e \"console.log('Static web assets are in www/')\""
+    "build": "esbuild printer-entry.js --bundle --platform=browser --format=iife --outfile=www/printer.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "@capgo/capacitor-printer": "^7.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "^7.4.3",
+    "esbuild": "^0.25.0"
   }
 }
