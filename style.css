@@ -171,3 +171,16 @@ header.hero::before,header.hero::after{display:none}
   th,td{font-size:9pt!important;padding:5px!important;color:#111!important}
   .hidden{display:block!important}
 }
+
+/* Final print layout: report and every cutting map */
+@media print {
+ @page { size:A4 landscape; margin:8mm; }
+ #results{display:block!important}
+ #results>.stats{break-after:page;page-break-after:always}
+ #results>.panel{display:block!important}
+ #mapsPanel{break-before:page;page-break-before:always}
+ #maps{display:block!important}
+ #maps .mapcard{display:block!important;width:100%;min-height:175mm;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+ #maps .mapcard:last-child{break-after:auto;page-break-after:auto}
+ #maps .mapsvg{max-height:155mm!important;width:auto!important;max-width:100%!important}
+}
