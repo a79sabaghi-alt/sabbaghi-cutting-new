@@ -44,9 +44,10 @@ jobs:
         run: npx cap add android
       - name: تولید آیکون اختصاصی اندروید
         run: |
-          npm install --no-save sharp
           mkdir -p resources
-          node -e "const sharp=require('sharp'); Promise.all([sharp('brand-icon.svg').resize(512,512).png().toFile('resources/icon.png'),sharp('sabbaghi-cutting-header.jpg').resize(2732,2732,{fit:'contain',background:'#06172d'}).png().toFile('resources/splash.png')]).then(()=>console.log('Brand assets ready'))"
+          cp icon-512.png resources/icon.png
+          npm install --no-save sharp
+          node -e "require('sharp')('sabbaghi-cutting-header.jpg').resize(2732,1536,{fit:'cover'}).png().toFile('resources/splash.png').then(()=>console.log('Brand assets ready'))"
           npx --yes @capacitor/assets generate --android
       - name: همگام‌سازی افزونه‌های اندروید
         run: npx cap sync android
