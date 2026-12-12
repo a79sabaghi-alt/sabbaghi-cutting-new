@@ -15,4 +15,35 @@ function calc(){try{const L=+$('sheetL').value,W=+$('sheetW').value,t=+$('thickn
 function render(r){const rem=r.rem.reduce((a,b)=>a+b,0),areaUsed=r.used*r.sheetArea,eff=areaUsed?r.partArea/areaUsed*100:0,partWeight=r.partArea*r.thickness*r.density/1e6,kerfWeight=r.kerfArea*r.thickness*r.density/1e6,remWeight=Math.max(0,(areaUsed-r.partArea-r.kerfArea)*r.thickness*r.density/1e6);$('stats').innerHTML=[['ورق مصرفی',`${r.used} / ${r.stock}`],['تولید شده',`${r.placed} / ${r.total}`],['بازده سطح قطعات',`${eff.toFixed(1)}٪`],['وزن قطعات',`${partWeight.toFixed(2)} kg`],['پرت تیغه تقریبی',`${kerfWeight.toFixed(2)} kg`],['باقیمانده/پرت سطحی',`${remWeight.toFixed(2)} kg`],['وزن هر ورق',`${r.sheetWeight.toFixed(2)} kg`],['قطعات باقیمانده',`${rem}`]].map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');$('summary').innerHTML=r.parts.map((p,i)=>{let made=p.qty-r.rem[i];return `<tr><td>${esc(p.code)}</td><td>${p.qty}</td><td>${made}</td><td>${r.rem[i]}</td><td>${r.rotMask[i]?'چرخیده':'مستقیم'}</td></tr>`}).join('');drawMaps(r)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function drawMaps(r){const colors=['#bae6fd','#bbf7d0','#fde68a','#fecaca','#ddd6fe','#fed7aa','#a5f3fc','#fbcfe8'];let html='';for(let sh=1;sh<=r.used;sh++){let ps=r.placements.filter(p=>p.sheet===sh);const scale=700/r.feed,svgW=r.feed*scale,svgH=r.cross*scale;let rects=ps.map(p=>{const x=p.x*scale,y=p.y*scale,w=(p.rot?r.parts[p.i].w:r.parts[p.i].l)*scale,h=(p.rot?r.parts[p.i].l:r.parts[p.i].w)*scale;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${colors[p.i%colors.length]}" stroke="#334155" stroke-width="1"/><text x="${x+w/2}" y="${y+h/2}" text-anchor="middle" dominant-baseline="middle" font-size="${Math.max(9,Math.min(16,scale*22))}" fill="#0f172a">${esc(r.parts[p.i].code)} ${p.rot?'↻':''}</text>`}).join('');html+=`<div class="mapcard"><div class="maptitle">ورق شماره ${sh} • ${ps.length} قطعه</div><svg class="mapsvg" viewBox="0 0 ${svgW} ${svgH}" role="img"><rect x="0" y="0" width="${svgW}" height="${svgH}" fill="#fff" stroke="#0f172a" stroke-width="2"/>${rects}</svg><div class="legend">${r.parts.map((p,i)=>`<span><i style="background:${colors[i%colors.length]}"></i>${esc(p.code)}: ${p.l}×${p.w}</span>`).join('')}</div></div>`}$('maps').innerHTML=html}
-$('calculate').onclick=calc;$('print').onclick=()=>window.print();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+$('calculate').onclick=calc;
+async function printResults(){
+  if(!lastResult){alert('ابتدا محاسبه را انجام دهید تا گزارش و نقشه‌ها آماده چاپ شود.');return}
+  try{
+    if(window.NIKPrinter && typeof window.NIKPrinter.printWebView==='function'){
+      await window.NIKPrinter.printWebView({name:'OPTIMIZE CUTTING - Report and Maps'});
+    }else{
+      window.print();
+    }
+  }catch(err){
+    console.error('Print failed:',err);
+    alert('باز کردن پنجره چاپ ناموفق بود. دوباره تلاش کنید.');
+  }
+}
+$('print').onclick=printResults;
+$('menuPrint').onclick=()=>{ $('appMenu').hidden=true; $('menuToggle').setAttribute('aria-expanded','false'); printResults(); };
+$('menuToggle').onclick=()=>{
+  const menu=$('appMenu'),open=menu.hidden;
+  menu.hidden=!open;
+  $('menuToggle').setAttribute('aria-expanded',String(open));
+};
+$('appMenu').querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
+  $('appMenu').hidden=true;
+  $('menuToggle').setAttribute('aria-expanded','false');
+}));
+document.addEventListener('click',e=>{
+  if(!$('appMenu').hidden && !e.target.closest('.app-toolbar')){
+    $('appMenu').hidden=true;
+    $('menuToggle').setAttribute('aria-expanded','false');
+  }
+});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
