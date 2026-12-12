@@ -33,6 +33,9 @@ jobs:
       - name: نصب وابستگی‌ها
         run: npm install
 
+      - name: ساخت پل چاپ و فایل‌های وب
+        run: npm run build
+
       - name: ساخت پروژه اندروید
         run: npx cap add android
 
