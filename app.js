@@ -43,11 +43,35 @@ async function printResults(){
     .legend{display:flex;flex-wrap:wrap;gap:4mm;margin-top:4mm;font-size:9pt}
     .legend i{display:inline-block;width:3mm;height:3mm;margin-left:1mm}
   </style></head><body><h1>OPTIMIZE CUTTING | گزارش برش ورق</h1><section class="report-summary">${stats}<h2>خلاصه قطعات</h2>${summaryPanel.innerHTML}</section>${mapsPanel.outerHTML}</body></html>`;
-  if(window.NIKPrinter && typeof window.NIKPrinter.printHtml==='function'){
-    try{await window.NIKPrinter.printHtml({name:'OPTIMIZE CUTTING - Report and Cutting Maps',html:reportHtml});return}
-    catch(err){console.error('Native HTML print failed:',err)}
+  const isNativeApp=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+  if(window.NIKPrinter&&typeof window.NIKPrinter.printHtml==='function'){
+    try{
+      await window.NIKPrinter.printHtml({name:'OPTIMIZE CUTTING - Report and Cutting Maps',html:reportHtml});
+      return;
+    }catch(err){
+      console.error('HTML print failed:',err);
+      if(isNativeApp){
+        alert('باز کردن پنجره چاپ ناموفق بود. لطفاً سرویس چاپ اندروید را بررسی کنید و دوباره بزنید.');
+        return;
+      }
+    }
   }
-  try{window.print()}catch(err){console.error('Browser print failed:',err);alert('چاپ باز نشد. لطفاً دوباره امتحان کنید.')}
+  if(isNativeApp){
+    alert('افزونه چاپ در این نسخه بارگذاری نشده است. برنامه را به‌روزرسانی کنید.');
+    return;
+  }
+  let printWindow=null;
+  try{printWindow=window.open('','_blank');}catch(err){console.error(err)}
+  if(!printWindow){
+    alert('مرورگر پنجره چاپ را مسدود کرده است. اجازه باز شدن پنجره را فعال کنید و دوباره بزنید.');
+    return;
+  }
+  printWindow.document.open();
+  printWindow.document.write(reportHtml);
+  printWindow.document.close();
+  const startPrint=()=>setTimeout(()=>{try{printWindow.focus();printWindow.print()}catch(err){console.error('Browser print failed:',err)}},500);
+  if(printWindow.document.readyState==='complete')startPrint();
+  else printWindow.addEventListener('load',startPrint,{once:true});
 }
 $('print').onclick=printResults;
 $('menuPrint').onclick=()=>{ $('appMenu').hidden=true; $('menuToggle').setAttribute('aria-expanded','false'); printResults(); };
