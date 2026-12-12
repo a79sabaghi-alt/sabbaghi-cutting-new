@@ -45,7 +45,7 @@ jobs:
             const meta = await sharp('sabbaghi-cutting-header.jpg').metadata();
             const side = Math.min(meta.width, meta.height);
             const left = Math.max(0, Math.round((meta.width - side) / 2));
-            const top = Math.max(0, Math.round(meta.height * 0.16));
+            const top = 0;
             const height = Math.min(side, meta.height - top);
             await sharp('sabbaghi-cutting-header.jpg')
               .extract({ left, top, width: side, height: side })
