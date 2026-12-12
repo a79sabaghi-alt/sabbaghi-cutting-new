@@ -31,19 +31,24 @@ async function printResults(){
 }
 $('print').onclick=printResults;
 $('menuPrint').onclick=()=>{ $('appMenu').hidden=true; $('menuToggle').setAttribute('aria-expanded','false'); printResults(); };
-$('menuToggle').onclick=()=>{
-  const menu=$('appMenu'),open=menu.hidden;
-  menu.hidden=!open;
+function setMenuOpen(open){
+  $('appMenu').hidden=!open;
   $('menuToggle').setAttribute('aria-expanded',String(open));
-};
+  $('menuToggle').setAttribute('aria-label',open?'بستن منو':'باز کردن منو');
+}
+$('menuToggle').onclick=()=>setMenuOpen($('appMenu').hidden);
 $('appMenu').querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
-  $('appMenu').hidden=true;
-  $('menuToggle').setAttribute('aria-expanded','false');
+  setMenuOpen(false);
 }));
 document.addEventListener('click',e=>{
   if(!$('appMenu').hidden && !e.target.closest('.app-toolbar')){
-    $('appMenu').hidden=true;
-    $('menuToggle').setAttribute('aria-expanded','false');
+    setMenuOpen(false);
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && !$('appMenu').hidden){
+    setMenuOpen(false);
+    $('menuToggle').focus();
   }
 });
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
