@@ -135,3 +135,39 @@ header.hero::before,header.hero::after{display:none}
   header.hero{min-height:0;padding:0}
   .hero-banner{width:100%;height:auto}
 }
+
+
+/* Compact top navigation */
+.app-toolbar{position:relative;z-index:20;display:flex;align-items:center;gap:12px;max-width:900px;margin:10px auto 0;padding:0 12px}
+.menu-toggle{width:44px;height:42px;border:0;border-radius:11px;background:linear-gradient(135deg,#0f766e,#075985);color:#fff;font-size:25px;line-height:1;box-shadow:0 3px 9px #0f172a25;cursor:pointer}
+.toolbar-title{font-size:12px;font-weight:900;letter-spacing:1.5px;color:#164e63;direction:ltr}
+.app-menu{position:absolute;top:48px;right:12px;min-width:220px;padding:8px;background:#fff;border:1px solid #cbd5e1;border-radius:13px;box-shadow:0 12px 30px #0f172a30;display:flex;flex-direction:column;gap:3px}
+.app-menu[hidden]{display:none}
+.app-menu a,.app-menu button{display:block;width:100%;padding:12px;text-align:right;text-decoration:none;border:0;border-radius:8px;background:#fff;color:#0f172a;font:inherit;font-size:13px;cursor:pointer}
+.app-menu a:active,.app-menu button:active{background:#e0f2fe}
+.app-menu button{background:#0f766e;color:#fff;font-weight:bold;margin-top:4px}
+#results{margin-top:12px}
+.print-heading{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  html,body{background:#fff!important;color:#111!important}
+  header,.app-toolbar,footer,#specPanel,#partsPanel,#calculate,#status,
+  #results .sectionhead button,.primary,.secondary,.delete{display:none!important}
+  main{max-width:none!important;margin:0!important;padding:0!important}
+  #results{display:block!important;margin:0!important}
+  #results>.stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:10px}
+  #results>.panel{display:block!important;border:0!important;padding:0!important;margin:0 0 8px!important;box-shadow:none!important}
+  #results>.panel h2{display:block!important;font-size:14pt;margin:0 0 8px!important}
+  #results>.panel:first-of-type{break-after:page;page-break-after:always}
+  #mapsPanel{break-before:page;page-break-before:always}
+  .mapcard{border:0!important;border-radius:0!important;padding:0!important;margin:0!important;box-shadow:none!important;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  .maptitle{font-size:13pt;margin:0 0 8mm!important}
+  .mapsvg{width:auto!important;max-width:100%!important;height:auto!important;max-height:165mm!important;margin:0 auto!important}
+  .legend{font-size:9pt!important}
+  .stat{padding:7px!important;border:1px solid #bbb!important;box-shadow:none!important}
+  .stat b{font-size:14pt!important;color:#111!important}
+  .stat span{font-size:8pt!important;color:#333!important}
+  table{min-width:0!important;width:100%!important}
+  th,td{font-size:9pt!important;padding:5px!important;color:#111!important}
+  .hidden{display:block!important}
+}
