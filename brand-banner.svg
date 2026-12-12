@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1648" height="928" viewBox="0 0 1648 928">
+<defs>
+ <linearGradient id="top" x2="0" y2="1"><stop stop-color="#03152d"/><stop offset="1" stop-color="#062b53" stop-opacity=".96"/></linearGradient>
+ <linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#aebdca"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#73879a"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<image href="sabbaghi-cutting-header.jpg" width="1648" height="928" preserveAspectRatio="xMidYMid slice"/>
+<rect width="1648" height="265" fill="url(#top)" opacity=".98"/>
+<path d="M0 254H1648" stroke="#13a9ff" stroke-width="8" filter="url(#glow)"/>
+<text x="824" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="118" font-weight="900" letter-spacing="2" fill="url(#silver)" stroke="#17334c" stroke-width="3" paint-order="stroke" filter="url(#glow)">OPTIMIZE CUTTING</text>
+<text x="824" y="218" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" letter-spacing="9" fill="#d8efff">SABBAGHI INDUSTRIAL CUTTING</text>
+</svg>
