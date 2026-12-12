@@ -184,3 +184,15 @@ header.hero::before,header.hero::after{display:none}
  #maps .mapcard:last-child{break-after:auto;page-break-after:auto}
  #maps .mapsvg{max-height:155mm!important;width:auto!important;max-width:100%!important}
 }
+
+/* Menu accessibility and final PDF pagination */
+.menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px}
+.menu-toggle:focus-visible,.app-menu a:focus-visible,.app-menu button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.app-menu{max-height:min(70vh,520px);overflow-y:auto}
+@media print{
+  #results>.stats{break-after:auto!important;page-break-after:auto!important}
+  #results>.panel:first-of-type{break-after:page!important;page-break-after:always!important}
+  #mapsPanel{break-before:page!important;page-break-before:always!important}
+  #maps .mapcard{min-height:0!important;height:auto!important;break-after:page!important;page-break-after:always!important}
+  #maps .mapcard:last-child{break-after:auto!important;page-break-after:auto!important}
+}
