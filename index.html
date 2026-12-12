@@ -7,8 +7,19 @@
 </head>
 <body>
 <header class="hero"><img class="hero-banner" src="./sabbaghi-cutting-header.jpg?v=1" alt="SABBAGHI CUTTING - دستگاه گیوتین صنعتی"></header>
+<div class="app-toolbar no-print">
+  <button id="menuToggle" class="menu-toggle" type="button" aria-label="باز کردن منو" aria-expanded="false">☰</button>
+  <span class="toolbar-title">OPTIMIZE CUTTING</span>
+  <nav id="appMenu" class="app-menu" hidden>
+    <a href="#specPanel">مشخصات ورق خام</a>
+    <a href="#partsPanel">قطعات سفارش</a>
+    <a href="#results">نتیجه محاسبه</a>
+    <a href="#mapsPanel">نقشه‌های برش</a>
+    <button id="menuPrint" type="button">چاپ گزارش و نقشه‌ها / PDF</button>
+  </nav>
+</div>
 <main>
-<section class="panel"><h2>۱. مشخصات ورق خام</h2><div class="grid">
+<section class="panel" id="specPanel"><h2>۱. مشخصات ورق خام</h2><div class="grid">
 <label>طول ورق (mm)<input id="sheetL" type="number" value="1650" min="1"></label>
 <label>عرض ورق (mm)<input id="sheetW" type="number" value="1250" min="1"></label>
 <label>ضخامت (mm)<input id="thickness" type="number" value="1.2" step="0.01" min="0.01"></label>
@@ -19,7 +30,7 @@
 <label>حداکثر طول برش دستگاه (mm)<input id="blade" type="number" value="2500" min="1"></label>
 <label>چرخش قطعات<select id="rotate"><option value="yes">مجاز</option><option value="no">غیرمجاز</option></select></label>
 </div><p class="hint">با انتخاب جنس، چگالی به‌صورت خودکار تنظیم می‌شود؛ در حالت «چگالی دلخواه» می‌توانید مقدار را دستی وارد کنید.</p></section>
-<section class="panel"><div class="sectionhead"><h2>۲. قطعات سفارش</h2><button id="addPart" class="secondary">+ افزودن قطعه</button></div>
+<section class="panel" id="partsPanel"><div class="sectionhead"><h2>۲. قطعات سفارش</h2><button id="addPart" class="secondary">+ افزودن قطعه</button></div>
 <div class="tablewrap"><table><thead><tr><th>کد</th><th>طول</th><th>عرض</th><th>تعداد</th><th>چرخش</th><th></th></tr></thead><tbody id="parts"></tbody></table></div>
 <p class="hint">ابعاد بر حسب میلی‌متر است. اگر چرخش هر قطعه روی «پیش‌فرض» باشد، تنظیم کلی بالا اعمال می‌شود.</p>
 </section>
@@ -28,9 +39,10 @@
 <section id="results" class="hidden">
 <div class="stats" id="stats"></div>
 <section class="panel"><h2>خلاصه قطعات</h2><div class="tablewrap"><table><thead><tr><th>کد</th><th>درخواستی</th><th>تولید</th><th>باقی‌مانده</th><th>جهت</th></tr></thead><tbody id="summary"></tbody></table></div></section>
-<section class="panel"><div class="sectionhead"><h2>نقشه ورق‌ها</h2><button id="print" class="secondary">چاپ / PDF</button></div><div id="maps"></div></section>
+<section class="panel" id="mapsPanel"><div class="sectionhead"><h2>نقشه ورق‌ها</h2><button id="print" class="secondary">چاپ / PDF</button></div><div id="maps"></div></section>
 <section class="panel"><h2>یادآوری فنی</h2><p class="hint">این برنامه، الگوی نواری/گیوتینی را با چند اولویت و حالت چرخش بررسی می‌کند. قبل از استفاده تولیدی، مسیر و ترتیب برش هر نقشه باید توسط اپراتور و مسئول فنی تأیید شود.</p></section>
 </section>
 </main><footer>SABBAGHI • بهینه‌ساز برش ورق • داده‌ها فقط روی همین دستگاه ذخیره می‌شوند</footer>
+<script src="printer.js"></script>
 <script src="app.js"></script>
 </body></html>
