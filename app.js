@@ -18,15 +18,20 @@ function drawMaps(r){const colors=['#bae6fd','#bbf7d0','#fde68a','#fecaca','#ddd
 $('calculate').onclick=calc;
 async function printResults(){
   if(!lastResult){alert('ابتدا محاسبه را انجام دهید تا گزارش و نقشه‌ها آماده چاپ شود.');return}
-  try{
-    if(window.NIKPrinter && typeof window.NIKPrinter.printWebView==='function'){
-      await window.NIKPrinter.printWebView({name:'OPTIMIZE CUTTING - Report and Maps'});
-    }else{
-      window.print();
+  const nativePrint=window.NIKPrinter && typeof window.NIKPrinter.printWebView==='function';
+  if(nativePrint){
+    try{
+      await window.NIKPrinter.printWebView({name:'OPTIMIZE CUTTING - Report and Cutting Maps'});
+      return;
+    }catch(err){
+      console.error('Native print failed; trying browser print:',err);
     }
+  }
+  try{
+    window.print();
   }catch(err){
-    console.error('Print failed:',err);
-    alert('باز کردن پنجره چاپ ناموفق بود. دوباره تلاش کنید.');
+    console.error('Browser print failed:',err);
+    alert('چاپ باز نشد. برنامه را یک‌بار ببندید و دوباره امتحان کنید.');
   }
 }
 $('print').onclick=printResults;
