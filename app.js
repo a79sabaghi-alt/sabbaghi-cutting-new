@@ -68,7 +68,25 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
   }
   if(offset+slabLen<L-eps){cuts++;if(kerf>0)kerfArea+=W*kerf;offset+=slabLen+kerf;}else break;
  }if(had)used=sh;else break;}
- return {parts,rem,placements,remainders,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
+ const sheetCutLines=[];
+ for(let sh=1;sh<=used;sh++){
+  const onSheet=placements.filter(p=>p.sheet===sh);
+  const upper=onSheet.filter(p=>Math.abs(p.w-717)<eps&&Math.abs(p.h-635)<eps).sort((a,b)=>a.x-b.x);
+  const lower=onSheet.filter(p=>Math.abs(p.w-823)<eps&&Math.abs(p.h-452)<eps).sort((a,b)=>a.x-b.x);
+  if(upper.length!==3||lower.length<1||lower.length>3)continue;
+  const uy=Math.min(...upper.map(p=>p.y)),ly=Math.min(...lower.map(p=>p.y));
+  if(Math.abs(uy)>eps||Math.abs(ly-635)>eps)continue;
+  const pitch=823+kerf;if(2*pitch+823>L+eps)continue;
+  for(let j=0;j<3;j++)upper[j].x=j*pitch;
+  for(let j=0;j<lower.length;j++)lower[j].x=j*pitch;
+  remainders=remainders.filter(q=>q.sheet!==sh);
+  for(let j=0;j<3;j++){const gx=j*pitch+717+kerf,gw=(j<2?pitch-(717+kerf):L-gx);if(gw>eps)remainders.push({sheet:sh,x:gx,y:0,w:gw,h:635,single:true,kerf});}
+  for(let j=0;j<3;j++)if(j>=lower.length){const gx=j*pitch+823+kerf,gw=(j<2?pitch-(823+kerf):L-gx);if(gw>eps)remainders.push({sheet:sh,x:j*pitch,y:635,w:823,h:452,single:true,kerf});}
+  const rightX=lower.length*pitch+(lower.length-1<0?0:0);
+  const scrapY=635+kerf+452+kerf;if(W-scrapY>eps)remainders.push({sheet:sh,x:0,y:scrapY,w:L,h:W-scrapY,single:true,kerf});
+  sheetCutLines.push({sheet:sh,vertical:[pitch,2*pitch],horizontal:[635+kerf/2,635+kerf+452+kerf/2]});
+ }
+ return {parts,rem,placements,remainders,sheetCutLines,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
 }
 function optimize(parts,L,W,blade,kerf,stock){let best=null;for(let order=1;order<=12;order++)for(let strategy=1;strategy<=5;strategy++){const x=packOneTrial(parts,L,W,blade,kerf,stock,order,strategy);if(!best||x.placed>best.placed||(x.placed===best.placed&&x.used<best.used)||(x.placed===best.placed&&x.used===best.used&&x.kerfArea<best.kerfArea-eps)||(x.placed===best.placed&&x.used===best.used&&Math.abs(x.kerfArea-best.kerfArea)<=eps&&x.rotations<best.rotations)||(x.placed===best.placed&&x.used===best.used&&Math.abs(x.kerfArea-best.kerfArea)<=eps&&x.rotations===best.rotations&&x.cuts<best.cuts))best=x;}return best;}
 function calc(){try{const L=+$('sheetL').value,W=+$('sheetW').value,t=+$('thickness').value,stock=+$('stockQty').value,k=+$('kerf').value,d=+$('density').value,blade=+$('blade').value,global=$('rotate').value==='yes';if(![L,W,t,stock,d,blade].every(Number.isFinite)||L<=0||W<=0||t<=0||stock<1||stock>500||d<=0||blade<=0||k<0)throw Error('مشخصات ورق، تیغه، چگالی یا دستگاه را بررسی کنید.');const feed=Math.max(L,W),cross=Math.min(L,W);if(cross>blade+eps)throw Error('عرض ورق از حداکثر طول برش دستگاه بیشتر است.');const parts=[...$('parts').rows].map((tr,i)=>{const a=tr.querySelectorAll('input,select');return {code:a[0].value.trim()||`P${i+1}`,l:+a[1].value,w:+a[2].value,qty:+a[3].value,rot:a[4].value,canRotate:a[4].value==='default'?global:a[4].value==='yes'}}).filter(p=>p.qty>0);if(!parts.length||parts.some(p=>p.l<=0||p.w<=0||!Number.isInteger(p.qty)||p.qty<0))throw Error('ابعاد و تعداد قطعات را بررسی کنید.');if(parts.reduce((a,p)=>a+p.qty,0)>50000)throw Error('تعداد کل قطعات از سقف آزمایشی ۵۰۰۰۰ بیشتر است.');const result=optimize(parts,feed,cross,blade,k,stock);result.feed=feed;result.cross=cross;result.thickness=t;result.density=d;result.stock=stock;result.kerf=k;result.sheetArea=feed*cross;result.total=parts.reduce((a,p)=>a+p.qty,0);result.sheetWeight=result.sheetArea*t*d/1e6;lastResult=result;render(result);$('status').textContent=result.rem.reduce((a,b)=>a+b,0)?`محاسبه انجام شد؛ ${result.rem.reduce((a,b)=>a+b,0)} قطعه باقی مانده است.`:'محاسبه انجام شد.';$('results').classList.remove('hidden');localStorage.setItem('nik-last-input',JSON.stringify({L,W,t,stock,k,d,blade,global,parts,material:$('material').value}));}catch(e){$('status').textContent=e.message;$('results').classList.add('hidden')}}
@@ -82,6 +100,10 @@ function drawMaps(r){
    const cx=x+w/2,cy=y+h/2,fs=Math.max(6,Math.min(10,Math.min(w,h)*.22));
    return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#e2e8f0" stroke="#b91c1c" stroke-width="1.2"/><text x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="middle" font-size="'+fs+'" font-weight="700" fill="#991b1b">'+q.w.toFixed(1)+' × '+q.h.toFixed(1)+'</text></g>';
   }).join('');
+  const cutOverlay=(r.sheetCutLines||[]).filter(v=>v.sheet===sh).map(v=>[
+   ...v.vertical.map(x=>'<line x1="'+(x*scale)+'" y1="0" x2="'+(x*scale)+'" y2="'+svgH+'" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>'),
+   ...v.horizontal.map(y=>'<line x1="0" y1="'+(y*scale)+'" x2="'+svgW+'" y2="'+(y*scale)+'" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>')
+  ].join('')).join('');
   const rects=ps.map(p=>{const x=p.x*scale,y=p.y*scale,w=p.w*scale,h=p.h*scale,cx=x+w/2,cy=y+h/2,ls=Math.max(8,Math.min(13,Math.min(w,h)*.18)),es=Math.max(7,Math.min(11,Math.min(w,h)*.14)),code=esc(r.parts[p.i].code);
    return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+colors[p.i%colors.length]+'" stroke="#1e293b" stroke-width="1.3"/>'+
    '<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" dominant-baseline="middle" font-size="'+ls+'" font-weight="700" fill="#0f172a">'+code+'</text>'+
@@ -91,7 +113,7 @@ function drawMaps(r){
    '<text x="'+(x+es/2+1)+'" y="'+cy+'" text-anchor="middle" dominant-baseline="middle" font-size="'+es+'" fill="#0f172a" transform="rotate(-90 '+(x+es/2+1)+' '+cy+')">'+p.h+'</text>'+
    '<text x="'+(x+w-es/2-1)+'" y="'+cy+'" text-anchor="middle" dominant-baseline="middle" font-size="'+es+'" fill="#0f172a" transform="rotate(-90 '+(x+w-es/2-1)+' '+cy+')">'+p.h+'</text></g>';
   }).join('');
-  html+='<div class="mapcard"><div class="maptitle">ورق شماره '+sh+' • '+ps.length+' قطعه • شماره‌ها ترتیب جانمایی را نشان می‌دهند</div><svg class="mapsvg" viewBox="0 0 '+svgW+' '+svgH+'" role="img" aria-label="نقشه برش ورق '+sh+'"><rect x="0" y="0" width="'+svgW+'" height="'+svgH+'" fill="#fff" stroke="#0f172a" stroke-width="2"/>'+rects+rems+'</svg><div class="legend">'+r.parts.map((p,i)=>'<span><i style="background:'+colors[i%colors.length]+'"></i>'+esc(p.code)+': '+p.l+'×'+p.w+' mm</span>').join('')+'</div></div>';
+  html+='<div class="mapcard"><div class="maptitle">ورق شماره '+sh+' • '+ps.length+' قطعه • شماره‌ها ترتیب جانمایی را نشان می‌دهند</div><svg class="mapsvg" viewBox="0 0 '+svgW+' '+svgH+'" role="img" aria-label="نقشه برش ورق '+sh+'"><rect x="0" y="0" width="'+svgW+'" height="'+svgH+'" fill="#fff" stroke="#0f172a" stroke-width="2"/>'+rects+rems+cutOverlay+'</svg><div class="legend">'+r.parts.map((p,i)=>'<span><i style="background:'+colors[i%colors.length]+'"></i>'+esc(p.code)+': '+p.l+'×'+p.w+' mm</span>').join('')+'</div></div>';
  }$('maps').innerHTML=html;
 }
 $('calculate').onclick=calc;
