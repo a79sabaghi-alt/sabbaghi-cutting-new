@@ -30,7 +30,80 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
  }if(had)used=sh;else break;}
  return {parts,rem,placements,remainders,cutLines,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
 }
-function optimize(parts,L,W,blade,kerf,stock){let best=null;for(let order=1;order<=12;order++)for(let strategy=1;strategy<=5;strategy++){const x=packOneTrial(parts,L,W,blade,kerf,stock,order,strategy);if(!best||x.placed>best.placed||(x.placed===best.placed&&x.used<best.used)||(x.placed===best.placed&&x.used===best.used&&x.kerfArea<best.kerfArea-eps)||(x.placed===best.placed&&x.used===best.used&&Math.abs(x.kerfArea-best.kerfArea)<=eps&&x.rotations<best.rotations)||(x.placed===best.placed&&x.used===best.used&&Math.abs(x.kerfArea-best.kerfArea)<=eps&&x.rotations===best.rotations&&x.cuts<best.cuts))best=x;}return best;}
+function optimize(parts,L,W,blade,kerf,stock){
+ // Guillotine band optimizer: each row is a real one-dimensional pattern;
+ // horizontal full-width cuts separate bands, then vertical cuts separate parts.
+ const eps=1e-7, maxPerBand=6, beamLimit=420;
+ const variants=[];
+ parts.forEach((p,i)=>{
+  const opts=[{w:p.l,h:p.w,rot:0}];
+  if(p.canRotate&&Math.abs(p.l-p.w)>eps)opts.push({w:p.w,h:p.l,rot:1});
+  opts.forEach(o=>variants.push({...o,i}));
+ });
+ const patterns=[],seen=new Set(),counts=parts.map(p=>p.qty);
+ function gen(start,items,cnt,width,height,area){
+  if(items.length){
+   const key=cnt.join(",")+"|"+items.map(z=>z.i+":"+z.rot).join(",");
+   if(!seen.has(key)){seen.add(key);patterns.push({items:items.slice(),cnt:cnt.slice(),width,height,area});}
+  }
+  if(items.length>=maxPerBand)return;
+  for(let vi=start;vi<variants.length;vi++){
+   const v=variants[vi],p=parts[v.i];
+   if(cnt[v.i]>=p.qty)continue;
+   const nw=width+(items.length?kerf:0)+v.w;
+   if(nw>L+eps)continue;
+   cnt[v.i]++;items.push(v);
+   gen(vi,items,cnt,nw,Math.max(height,v.h),area+v.w*v.h);
+   items.pop();cnt[v.i]--;
+  }
+ }
+ gen(0,[],parts.map(()=>0),0,0,0);
+ patterns.sort((a,b)=>(b.area/Math.max(1,b.height))-(a.area/Math.max(1,a.height))||b.area-a.area);
+ const remaining=parts.map(p=>p.qty),placements=[],remainders=[],cutLines=[];
+ let used=0,partArea=0,cuts=0,rotations=0,cutNo=0;
+ for(let sh=1;sh<=stock&&remaining.some(q=>q>0);sh++){
+  let beam=[{y:0,rem:remaining.slice(),bands:[],area:0,placed:0}];
+  let best=beam[0];
+  for(let depth=0;depth<Math.min(8,Math.floor(W/Math.max(1,Math.min(...variants.map(v=>v.h))))+1);depth++){
+   const next=[],dedup=new Set();
+   for(const st of beam){
+    if(st.placed>best.placed||(st.placed===best.placed&&st.area>best.area))best=st;
+    for(const pat of patterns){
+     if(pat.height<=0||st.y+pat.height+(st.bands.length?kerf:0)>W+eps)continue;
+     if(pat.cnt.some((n,i)=>n>st.rem[i]))continue;
+     const y=st.y+(st.bands.length?kerf:0),nr=st.rem.map((n,i)=>n-pat.cnt[i]);
+     const ns={y:y+pat.height,rem:nr,bands:st.bands.concat([{pat,y}]),area:st.area+pat.area,placed:st.placed+pat.items.length};
+     const key=ns.y.toFixed(3)+"|"+nr.join(",");
+     if(!dedup.has(key)){dedup.add(key);next.push(ns);}
+    }
+   }
+   if(!next.length)break;
+   next.sort((a,b)=>b.placed-a.placed||b.area-a.area||a.y-b.y);
+   beam=next.slice(0,beamLimit);
+  }
+  for(const st of beam)if(st.placed>best.placed||(st.placed===best.placed&&st.area>best.area))best=st;
+  if(!best.placed)break;
+  let sheetHas=false;
+  best.bands.forEach((band,bi)=>{
+   const pat=band.pat;let x=0;
+   pat.items.forEach((it,ii)=>{
+    if(ii)x+=kerf;
+    const p={sheet:sh,x,y:band.y,w:it.w,h:it.h,i:it.i,rot:it.rot,cutNo:++cutNo,slab:0};
+    placements.push(p);partArea+=it.w*it.h;rotations+=it.rot;sheetHas=true;x+=it.w;
+    if(band.pat.height>it.h+eps)remainders.push({sheet:sh,x:p.x,y:band.y+it.h+kerf,w:it.w,h:band.pat.height-it.h-kerf,single:true,kerf});
+    if(ii<pat.items.length-1)cutLines.push({sheet:sh,x:x+kerf/2,y:band.y,w:0,h:pat.height});
+   });
+   if(x<L-eps)remainders.push({sheet:sh,x:x+kerf,y:band.y,w:L-x-kerf,h:pat.height,single:true,kerf});
+   if(bi<best.bands.length-1)cutLines.push({sheet:sh,x:0,y:band.y+pat.height+kerf/2,w:L,h:0});
+  });
+  const bottom= W-best.y;
+  if(bottom>eps)remainders.push({sheet:sh,x:0,y:best.y+kerf,w:L,h:Math.max(0,bottom-kerf),single:true,kerf});
+  best.rem.forEach((n,i)=>remaining[i]=n);
+  if(sheetHas)used=sh;else break;
+ }
+ const result={parts,rem:remaining,placements,remainders,cutLines,used,partArea,kerfArea:0,cuts:cutLines.length,rotations,orderMode:0,strategy:0,placed:placements.length};
+ return result;
+}
 function calc(){try{const L=+$('sheetL').value,W=+$('sheetW').value,t=+$('thickness').value,stock=+$('stockQty').value,k=+$('kerf').value,d=+$('density').value,blade=+$('blade').value,global=$('rotate').value==='yes';if(![L,W,t,stock,d,blade].every(Number.isFinite)||L<=0||W<=0||t<=0||stock<1||stock>500||d<=0||blade<=0||k<0)throw Error('مشخصات ورق، تیغه، چگالی یا دستگاه را بررسی کنید.');const feed=Math.max(L,W),cross=Math.min(L,W);if(cross>blade+eps)throw Error('عرض ورق از حداکثر طول برش دستگاه بیشتر است.');const parts=[...$('parts').rows].map((tr,i)=>{const a=tr.querySelectorAll('input,select');return {code:a[0].value.trim()||`P${i+1}`,l:+a[1].value,w:+a[2].value,qty:+a[3].value,rot:a[4].value,canRotate:a[4].value==='default'?global:a[4].value==='yes'}}).filter(p=>p.qty>0);if(!parts.length||parts.some(p=>p.l<=0||p.w<=0||!Number.isInteger(p.qty)||p.qty<0))throw Error('ابعاد و تعداد قطعات را بررسی کنید.');if(parts.reduce((a,p)=>a+p.qty,0)>50000)throw Error('تعداد کل قطعات از سقف آزمایشی ۵۰۰۰۰ بیشتر است.');const result=optimize(parts,feed,cross,blade,k,stock);result.feed=feed;result.cross=cross;result.thickness=t;result.density=d;result.stock=stock;result.kerf=k;result.sheetArea=feed*cross;result.total=parts.reduce((a,p)=>a+p.qty,0);result.sheetWeight=result.sheetArea*t*d/1e6;lastResult=result;render(result);$('status').textContent=result.rem.reduce((a,b)=>a+b,0)?`محاسبه انجام شد؛ ${result.rem.reduce((a,b)=>a+b,0)} قطعه باقی مانده است.`:'محاسبه انجام شد.';$('results').classList.remove('hidden');localStorage.setItem('nik-last-input',JSON.stringify({L,W,t,stock,k,d,blade,global,parts,material:$('material').value}));}catch(e){$('status').textContent=e.message;$('results').classList.add('hidden')}}
 function render(r){const rem=r.rem.reduce((a,b)=>a+b,0),areaUsed=r.used*r.sheetArea,eff=areaUsed?r.partArea/areaUsed*100:0,partWeight=r.partArea*r.thickness*r.density/1e6,kerfWeight=r.kerfArea*r.thickness*r.density/1e6,remWeight=Math.max(0,(areaUsed-r.partArea-r.kerfArea)*r.thickness*r.density/1e6);$('stats').innerHTML=[['ورق مصرفی',`${r.used} / ${r.stock}`],['تولید شده',`${r.placed} / ${r.total}`],['بازده سطح قطعات',`${eff.toFixed(1)}٪`],['وزن قطعات',`${partWeight.toFixed(2)} kg`],['پرت تیغه تقریبی',`${kerfWeight.toFixed(2)} kg`],['باقیمانده/پرت سطحی',`${remWeight.toFixed(2)} kg`],['وزن هر ورق',`${r.sheetWeight.toFixed(2)} kg`],['قطعات باقیمانده',`${rem}`]].map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');$('summary').innerHTML=r.parts.map((p,i)=>{let made=p.qty-r.rem[i];const placed=r.placements.filter(x=>x.i===i);const turned=placed.filter(x=>x.rot).length;const orient=turned===0?'مستقیم':turned===placed.length?'چرخیده':'ترکیبی';return `<tr><td>${esc(p.code)}</td><td>${p.qty}</td><td>${made}</td><td>${r.rem[i]}</td><td>${orient}</td></tr>`}).join('');drawMaps(r)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
