@@ -34,7 +34,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function drawMaps(r){
  const colors=['#bae6fd','#bbf7d0','#fde68a','#fecaca','#ddd6fe','#fed7aa','#a5f3fc','#fbcfe8'];let html='';
  for(let sh=1;sh<=r.used;sh++){const ps=r.placements.filter(p=>p.sheet===sh),scale=700/r.feed,svgW=r.feed*scale,svgH=r.cross*scale;
-  const rects=ps.map(p=>{const x=p.x*scale,y=p.y*scale,w=p.w*scale,h=p.h*scale,cx=x+w/2,cy=y+h/2,ls=Math.max(8,Math.min(13,Math.min(w,h)*.18)),es=Math.max(7,Math.min(11,Math.min(w,h)*.14),code=esc(r.parts[p.i].code);
+  const rects=ps.map(p=>{const x=p.x*scale,y=p.y*scale,w=p.w*scale,h=p.h*scale,cx=x+w/2,cy=y+h/2,ls=Math.max(8,Math.min(13,Math.min(w,h)*.18)),es=Math.max(7,Math.min(11,Math.min(w,h)*.14)),code=esc(r.parts[p.i].code);
    return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+colors[p.i%colors.length]+'" stroke="#1e293b" stroke-width="1.3"/>'+
    '<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" dominant-baseline="middle" font-size="'+ls+'" font-weight="700" fill="#0f172a">'+code+'</text>'+
    '<text x="'+cx+'" y="'+(cy+ls+1)+'" text-anchor="middle" dominant-baseline="middle" font-size="'+ls+'" fill="#0f172a">#'+p.cutNo+'</text>'+
