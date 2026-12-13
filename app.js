@@ -95,7 +95,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function drawMaps(r){
  const colors=['#bae6fd','#bbf7d0','#fde68a','#fecaca','#ddd6fe','#fed7aa','#a5f3fc','#fbcfe8'];let html='';
  for(let sh=1;sh<=r.used;sh++){const ps=r.placements.filter(p=>p.sheet===sh),scale=700/r.feed,svgW=r.feed*scale,svgH=r.cross*scale;
-  const rems=(r.remainders||[]).filter(q=>q.sheet===sh).map(q=>{
+  const rems=(r.remainders||[]).filter(q=>q.sheet===sh&&!ps.some(p=>q.x<p.x+p.w-eps&&q.x+q.w>p.x+eps&&q.y<p.y+p.h-eps&&q.y+q.h>p.y+eps)).map(q=>{
    const x=q.x*scale,y=q.y*scale,w=q.w*scale,h=q.h*scale;
    const cx=x+w/2,cy=y+h/2,fs=Math.max(6,Math.min(10,Math.min(w,h)*.22));
    return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#e2e8f0" stroke="#b91c1c" stroke-width="1.2"/><text x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="middle" font-size="'+fs+'" font-weight="700" fill="#991b1b">'+q.w.toFixed(1)+' × '+q.h.toFixed(1)+'</text></g>';
