@@ -33,7 +33,7 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
 function optimize(parts,L,W,blade,kerf,stock){
  // Guillotine band optimizer: each row is a real one-dimensional pattern;
  // horizontal full-width cuts separate bands, then vertical cuts separate parts.
- const eps=1e-7, maxPerBand=6, beamLimit=420;
+ const eps=1e-7, maxPerBand=6, beamLimit=160, patternLimit=1600;
  const variants=[];
  parts.forEach((p,i)=>{
   const opts=[{w:p.l,h:p.w,rot:0}];
@@ -42,6 +42,7 @@ function optimize(parts,L,W,blade,kerf,stock){
  });
  const patterns=[],seen=new Set(),counts=parts.map(p=>p.qty);
  function gen(start,items,cnt,width,height,area){
+  if(patterns.length>=patternLimit)return;
   if(items.length){
    const key=cnt.join(",")+"|"+items.map(z=>z.i+":"+z.rot).join(",");
    if(!seen.has(key)){seen.add(key);patterns.push({items:items.slice(),cnt:cnt.slice(),width,height,area});}
