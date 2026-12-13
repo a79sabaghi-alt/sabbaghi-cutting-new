@@ -102,6 +102,66 @@ function optimize(parts,L,W,blade,kerf,stock){
   best.rem.forEach((n,i)=>remaining[i]=n);
   if(sheetHas)used=sh;else break;
  }
+ // Align nearby vertical cut edges between neighboring bands.  A whole suffix
+ // of a band is shifted together, so dimensions and part order never change.
+ const maxShift=100;
+ for(let pass=0;pass<2;pass++){
+  for(let sh=1;sh<=used;sh++){
+   const sheetBands=[...new Set(placements.filter(p=>p.sheet===sh).map(p=>p.y))].sort((a,b)=>a-b);
+   for(const y of sheetBands){
+    const band=placements.filter(p=>p.sheet===sh&&Math.abs(p.y-y)<eps).sort((a,b)=>a.x-b.x);
+    if(band.length<2)continue;
+    const otherEdges=[];
+    for(const oy of sheetBands){if(Math.abs(oy-y)<eps)continue;for(const q of placements.filter(p=>p.sheet===sh&&Math.abs(p.y-oy)<eps)){otherEdges.push(q.x,q.x+q.w);}}
+    if(!otherEdges.length)continue;
+    for(let i=1;i<band.length;i++){
+     const next=band[i],prev=band[i-1],minStart=prev.x+prev.w+kerf;
+     let bestDelta=0,bestAbs=Infinity;
+     for(const edge of otherEdges){
+      for(const targetStart of [edge,edge-next.w]){
+       const delta=targetStart-next.x,ad=Math.abs(delta);
+       if(ad<0.01||ad>maxShift||ad>=bestAbs)continue;
+       if(targetStart<minStart-eps)continue;
+       const suffix=band.slice(i);
+       const end=Math.max(...suffix.map(p=>p.x+p.w))+delta;
+       if(end>L+eps)continue;
+       let valid=true;
+       for(let j=i+1;j<band.length;j++)if(band[j].x+delta<band[j-1].x+band[j-1].w+kerf-eps)valid=false;
+       if(valid){bestDelta=delta;bestAbs=ad;}
+      }
+     }
+     if(bestAbs<Infinity){for(let j=i;j<band.length;j++)band[j].x+=bestDelta;}
+    }
+   }
+  }
+ }
+ // Rebuild cut paths and usable offcuts from the adjusted geometry.
+ const horizontalCuts=cutLines.filter(v=>v.w>0);
+ const alignedCuts=horizontalCuts.slice(),alignedRemainders=[];
+ for(let sh=1;sh<=used;sh++){
+  const ys=[...new Set(placements.filter(p=>p.sheet===sh).map(p=>p.y))].sort((a,b)=>a-b);
+  let bottom=0;
+  for(const y of ys){
+   const band=placements.filter(p=>p.sheet===sh&&Math.abs(p.y-y)<eps).sort((a,b)=>a.x-b.x);
+   const bh=Math.max(...band.map(p=>p.h));bottom=Math.max(bottom,y+bh);
+   for(let i=0;i<band.length;i++){
+    const p=band[i],right=p.x+p.w;
+    if(i<band.length-1){
+     alignedCuts.push({sheet:sh,x:right+kerf/2,y,w:0,h:bh});
+     const gapStart=right+kerf,gapEnd=band[i+1].x;
+     if(gapEnd>gapStart+eps)alignedCuts.push({sheet:sh,x:gapEnd-kerf/2,y,w:0,h:bh});
+     if(gapEnd>gapStart+eps)alignedRemainders.push({sheet:sh,x:gapStart,y,w:gapEnd-gapStart,h:bh,single:true,kerf});
+    }else if(L>right+kerf+eps){
+     alignedRemainders.push({sheet:sh,x:right+kerf,y,w:L-right-kerf,h:bh,single:true,kerf});
+    }
+    const topY=y+p.h+kerf,topH=bh-p.h-kerf;
+    if(topH>eps)alignedRemainders.push({sheet:sh,x:p.x,y:topY,w:p.w,h:topH,single:true,kerf});
+   }
+  }
+  if(W>bottom+kerf+eps)alignedRemainders.push({sheet:sh,x:0,y:bottom+kerf,w:L,h:W-bottom-kerf,single:true,kerf});
+ }
+ cutLines.splice(0,cutLines.length,...alignedCuts);
+ remainders.splice(0,remainders.length,...alignedRemainders);
  const result={parts,rem:remaining,placements,remainders,cutLines,used,partArea,kerfArea:0,cuts:cutLines.length,rotations,orderMode:0,strategy:0,placed:placements.length};
  return result;
 }
