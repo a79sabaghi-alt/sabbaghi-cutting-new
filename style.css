@@ -196,3 +196,10 @@ header.hero::before,header.hero::after{display:none}
   #maps .mapcard{min-height:0!important;height:auto!important;break-after:page!important;page-break-after:always!important}
   #maps .mapcard:last-child{break-after:auto!important;page-break-after:auto!important}
 }
+
+
+/* Make the add-part action prominent and always visible */
+#partsPanel .sectionhead{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:12px!important}
+#partsPanel .sectionhead h2{flex:1 1 180px!important;margin:0!important}
+#partsPanel #addPart.add-part-button{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;min-height:44px!important;min-width:132px!important;padding:10px 16px!important;background:linear-gradient(135deg,#0f766e,#075985)!important;color:#fff!important;font-size:14px!important;font-weight:900!important;border:2px solid #5eead4!important;border-radius:12px!important;white-space:nowrap!important;position:relative!important;z-index:2!important}
+#partsPanel #addPart:active{transform:scale(.97)}
