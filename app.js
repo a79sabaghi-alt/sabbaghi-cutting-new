@@ -24,22 +24,47 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
    else{if(rw>eps&&ph>eps){free.push({x:fr.x+pw+kerf,y:fr.y,w:rw,h:ph,active:true});cuts++;if(kerf>0)kerfArea+=kerf*ph;}if(rh>eps&&fr.w>eps){free.push({x:fr.x,y:fr.y+ph+kerf,w:fr.w,h:rh,active:true});cuts++;if(kerf>0)kerfArea+=kerf*fr.w;}}
   }
   if(slabPlaced===0)break;
-  // Split each independent guillotine offcut, never across a placed part.
+  // Move a contiguous row of parts apart and distribute the end offcut
+  // into equal full-width strips between the parts (plus the final edge strip).
   for(const fr of free){
-   if(!fr.active||fr.w<=eps||fr.h<=eps)continue;
-   const ratio=Math.max(fr.w/fr.h,fr.h/fr.w);
-   if(ratio<2.5)continue;
-   // The sheet-feed direction is X (length). Divide the scrap along X,
-   // even when its cross-width is longer than its remaining length.
-   const horizontal=true,axis=fr.w,cross=fr.h;
-   const each=(axis-2*kerf)/3;
+   if(!fr.active||fr.w<=eps||Math.abs(fr.y)>eps||Math.abs(fr.h-W)>eps)continue;
+   const row=placements.filter(p=>p.sheet===sh&&Math.abs(p.slab-offset)<eps&&Math.abs(p.y-fr.y)<eps)
+     .sort((a,b)=>a.x-b.x);
+   if(row.length<2)continue;
+   const rowH=row[0].h;
+   if(row.some(p=>Math.abs(p.h-rowH)>eps))continue;
+   let end=row[0].x+row[0].w;
+   let contiguous=true;
+   for(let j=1;j<row.length;j++){
+    if(Math.abs(row[j].x-(end+kerf))>eps){contiguous=false;break;}
+    end=row[j].x+row[j].w;
+   }
+   if(!contiguous||Math.abs(end-fr.x)>eps)continue;
+   const n=row.length,each=(fr.w-(2*n-1)*kerf)/n;
    if(each<=eps)continue;
-   const cutsHere=[
-    {x:fr.x+each,y:fr.y,w:0,h:fr.h},
-    {x:fr.x+2*each+kerf,y:fr.y,w:0,h:fr.h}
-   ];
-   remainders.push({sheet:sh,x:fr.x,y:fr.y,w:fr.w,h:fr.h,horizontal,each,cross,kerf,cutStart:cuts+1,cuts:cutsHere});
-   cuts+=2;if(kerf>0)kerfArea+=2*kerf*cross;
+   const shifts=row.map((p,j)=>j*(each+2*kerf));
+   let collision=false;
+   for(let j=0;j<n;j++){
+    const p=row[j],nx=p.x+shifts[j];
+    for(const other of placements){
+     if(other.sheet!==sh||row.includes(other))continue;
+     const overlap=nx<other.x+other.w-eps&&nx+p.w>other.x+eps&&p.y<other.y+other.h-eps&&p.y+p.h>other.y+eps;
+     if(overlap){collision=true;break;}
+    }
+    if(collision)break;
+   }
+   if(collision)continue;
+   for(let j=0;j<n;j++)row[j].x+=shifts[j];
+   const cutLines=[];
+   for(let j=0;j<n;j++){
+    const p=row[j],gx=p.x+p.w+kerf;
+    remainders.push({sheet:sh,x:gx,y:fr.y,w:each,h:W,single:true,kerf,cutStart:cuts+1});
+    cutLines.push({x:p.x+p.w+kerf/2,y:fr.y,w:0,h:W});
+    cuts++;
+    if(j<n-1){cutLines.push({x:gx+each+kerf/2,y:fr.y,w:0,h:W});cuts++;}
+   }
+   if(kerf>0)kerfArea+=(2*n-1)*kerf*W;
+   remainders[remainders.length-n].cutLines=cutLines;
   }
   if(offset+slabLen<L-eps){cuts++;if(kerf>0)kerfArea+=W*kerf;offset+=slabLen+kerf;}else break;
  }if(had)used=sh;else break;}
@@ -52,7 +77,11 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function drawMaps(r){
  const colors=['#bae6fd','#bbf7d0','#fde68a','#fecaca','#ddd6fe','#fed7aa','#a5f3fc','#fbcfe8'];let html='';
  for(let sh=1;sh<=r.used;sh++){const ps=r.placements.filter(p=>p.sheet===sh),scale=700/r.feed,svgW=r.feed*scale,svgH=r.cross*scale;
-  const rems=(r.remainders||[]).filter(q=>q.sheet===sh).map(q=>{const x=q.x*scale,y=q.y*scale,w=q.w*scale,h=q.h*scale,horizontal=q.horizontal!==undefined?q.horizontal:q.w>=q.h,axis=horizontal?q.w:q.h,cross=horizontal?q.h:q.w,k=Number(q.kerf||0),each=(axis-2*k)/3,gap=k*scale,eachPx=each*scale,crossPx=cross*scale;let z='<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>';for(let j=0;j<3;j++){const sx=horizontal?x+j*(eachPx+gap):x,sy=horizontal?y:y+j*(eachPx+gap),sw=horizontal?eachPx:crossPx,shh=horizontal?crossPx:eachPx,cx=sx+sw/2,cy=sy+shh/2,fs=Math.max(5,Math.min(10,Math.min(sw,shh)*.22)),dim1=each.toFixed(1),dim2=cross.toFixed(1);z+='<rect x="'+sx+'" y="'+sy+'" width="'+sw+'" height="'+shh+'" fill="#e2e8f0" stroke="#b91c1c" stroke-width="1.1"/><text x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="middle" font-size="'+fs+'" font-weight="700" fill="#0f172a">'+dim1+' × '+dim2+'</text>';}for(let j=1;j<=2;j++){if(horizontal){const gx=x+j*eachPx+(j-1)*gap;z+='<rect x="'+gx+'" y="'+y+'" width="'+gap+'" height="'+h+'" fill="#ef4444" fill-opacity=".35"/>';}else{const gy=y+j*eachPx+(j-1)*gap;z+='<rect x="'+x+'" y="'+gy+'" width="'+w+'" height="'+gap+'" fill="#ef4444" fill-opacity=".35"/>';}}z+='<text x="'+(x+w/2)+'" y="'+(y+h/2+Math.min(12,h*.35))+'" text-anchor="middle" font-size="7" fill="#991b1b">پرت تقسیم‌شده</text></g>';return z;}).join('');
+  const rems=(r.remainders||[]).filter(q=>q.sheet===sh).map(q=>{
+   const x=q.x*scale,y=q.y*scale,w=q.w*scale,h=q.h*scale;
+   const cx=x+w/2,cy=y+h/2,fs=Math.max(6,Math.min(10,Math.min(w,h)*.22));
+   return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#e2e8f0" stroke="#b91c1c" stroke-width="1.2"/><text x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="middle" font-size="'+fs+'" font-weight="700" fill="#991b1b">'+q.w.toFixed(1)+' × '+q.h.toFixed(1)+'</text></g>';
+  }).join('');
   const rects=ps.map(p=>{const x=p.x*scale,y=p.y*scale,w=p.w*scale,h=p.h*scale,cx=x+w/2,cy=y+h/2,ls=Math.max(8,Math.min(13,Math.min(w,h)*.18)),es=Math.max(7,Math.min(11,Math.min(w,h)*.14)),code=esc(r.parts[p.i].code);
    return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+colors[p.i%colors.length]+'" stroke="#1e293b" stroke-width="1.3"/>'+
    '<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" dominant-baseline="middle" font-size="'+ls+'" font-weight="700" fill="#0f172a">'+code+'</text>'+
