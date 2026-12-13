@@ -31,6 +31,8 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
    const row=placements.filter(p=>p.sheet===sh&&Math.abs(p.slab-offset)<eps&&Math.abs(p.y-fr.y)<eps)
      .sort((a,b)=>a.x-b.x);
    if(row.length<2)continue;
+   // Same-type rows stay tightly nested; only mixed rows need redistributed gaps.
+   if(row.every(p=>p.i===row[0].i))continue;
    const rowH=row[0].h;
    if(row.some(p=>Math.abs(p.h-rowH)>eps))continue;
    let end=row[0].x+row[0].w;
