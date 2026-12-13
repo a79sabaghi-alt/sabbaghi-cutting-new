@@ -79,10 +79,10 @@ function optimize(parts,L,W,blade,kerf,stock){
     }
    }
    if(!next.length)break;
-   next.sort((a,b)=>b.placed-a.placed||b.area-a.area||a.y-b.y);
+   next.sort((a,b)=>b.area-a.area||b.placed-a.placed||a.y-b.y);
    beam=next.slice(0,beamLimit);
   }
-  for(const st of beam)if(st.placed>best.placed||(st.placed===best.placed&&st.area>best.area))best=st;
+  for(const st of beam)if(st.area>best.area+eps||(Math.abs(st.area-best.area)<=eps&&st.placed>best.placed))best=st;
   if(!best.placed)break;
   let sheetHas=false;
   best.bands.forEach((band,bi)=>{
