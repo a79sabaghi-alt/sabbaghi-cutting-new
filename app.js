@@ -29,12 +29,15 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
    if(!fr.active||fr.w<=eps||fr.h<=eps)continue;
    const ratio=Math.max(fr.w/fr.h,fr.h/fr.w);
    if(ratio<2.5)continue;
-   const horizontal=fr.w>=fr.h,axis=horizontal?fr.w:fr.h,cross=horizontal?fr.h:fr.w;
+   // The sheet-feed direction is X (length). Divide the scrap along X,
+   // even when its cross-width is longer than its remaining length.
+   const horizontal=true,axis=fr.w,cross=fr.h;
    const each=(axis-2*kerf)/3;
    if(each<=eps)continue;
-   const cutsHere=horizontal
-    ?[{x:fr.x+each,y:fr.y,w:0,h:fr.h},{x:fr.x+2*each+kerf,y:fr.y,w:0,h:fr.h}]
-    :[{x:fr.x,y:fr.y+each,w:fr.w,h:0},{x:fr.x,y:fr.y+2*each+kerf,w:fr.w,h:0}];
+   const cutsHere=[
+    {x:fr.x+each,y:fr.y,w:0,h:fr.h},
+    {x:fr.x+2*each+kerf,y:fr.y,w:0,h:fr.h}
+   ];
    remainders.push({sheet:sh,x:fr.x,y:fr.y,w:fr.w,h:fr.h,horizontal,each,cross,kerf,cutStart:cuts+1,cuts:cutsHere});
    cuts+=2;if(kerf>0)kerfArea+=2*kerf*cross;
   }
