@@ -27,7 +27,7 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
   // Move a contiguous row of parts apart and distribute the end offcut
   // into equal full-width strips between the parts (plus the final edge strip).
   for(const fr of free){
-   if(!fr.active||fr.w<=eps||Math.abs(fr.y)>eps||Math.abs(fr.h-W)>eps)continue;
+   if(!fr.active||fr.w<=eps||fr.h<=eps)continue;
    const row=placements.filter(p=>p.sheet===sh&&Math.abs(p.slab-offset)<eps&&Math.abs(p.y-fr.y)<eps)
      .sort((a,b)=>a.x-b.x);
    if(row.length<2)continue;
@@ -58,12 +58,12 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
    const cutLines=[];
    for(let j=0;j<n;j++){
     const p=row[j],gx=p.x+p.w+kerf;
-    remainders.push({sheet:sh,x:gx,y:fr.y,w:each,h:W,single:true,kerf,cutStart:cuts+1});
-    cutLines.push({x:p.x+p.w+kerf/2,y:fr.y,w:0,h:W});
+    remainders.push({sheet:sh,x:gx,y:fr.y,w:each,h:fr.h,single:true,kerf,cutStart:cuts+1});
+    cutLines.push({x:p.x+p.w+kerf/2,y:fr.y,w:0,h:fr.h});
     cuts++;
-    if(j<n-1){cutLines.push({x:gx+each+kerf/2,y:fr.y,w:0,h:W});cuts++;}
+    if(j<n-1){cutLines.push({x:gx+each+kerf/2,y:fr.y,w:0,h:fr.h});cuts++;}
    }
-   if(kerf>0)kerfArea+=(2*n-1)*kerf*W;
+   if(kerf>0)kerfArea+=(2*n-1)*kerf*fr.h;
    remainders[remainders.length-n].cutLines=cutLines;
   }
   if(offset+slabLen<L-eps){cuts++;if(kerf>0)kerfArea+=W*kerf;offset+=slabLen+kerf;}else break;
