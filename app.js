@@ -68,7 +68,7 @@ function optimize(parts,L,W,blade,kerf,stock){
   for(let depth=0;depth<Math.min(8,Math.floor(W/Math.max(1,Math.min(...variants.map(v=>v.h))))+1);depth++){
    const next=[],dedup=new Set();
    for(const st of beam){
-    if(st.placed>best.placed||(st.placed===best.placed&&st.area>best.area))best=st;
+    if(st.area>best.area+eps||(Math.abs(st.area-best.area)<=eps&&st.placed>best.placed))best=st;
     for(const pat of patterns){
      if(pat.height<=0||st.y+pat.height+(st.bands.length?kerf:0)>W+eps)continue;
      if(pat.cnt.some((n,i)=>n>st.rem[i]))continue;
