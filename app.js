@@ -15,80 +15,20 @@ function splitFutureScore(parts,rem,w1,h1,w2,h2,kerf){
  let score=0;for(let i=0;i<parts.length;i++){const q=rem[i];if(q<=0)continue;const p=parts[i];let a=fitCountInRect(w1,h1,p.l,p.w,kerf),b=fitCountInRect(w2,h2,p.l,p.w,kerf);if(p.canRotate&&Math.abs(p.l-p.w)>=eps){a=Math.max(a,fitCountInRect(w1,h1,p.w,p.l,kerf));b=Math.max(b,fitCountInRect(w2,h2,p.w,p.l,kerf));}const n=Math.min(q,a+b);if(n>0)score+=n*1e9+n*p.l*p.w;}return score;
 }
 function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
- const parts=input.map(p=>({...p})).sort((a,b)=>partOrder(a,b,orderMode)),rem=parts.map(p=>p.qty),placements=[];let used=0,partArea=0,kerfArea=0,cuts=0,rotations=0,remainders=[];
+ const parts=input.map(p=>({...p})).sort((a,b)=>partOrder(a,b,orderMode)),rem=parts.map(p=>p.qty),placements=[];let used=0,partArea=0,kerfArea=0,cuts=0,rotations=0,remainders=[],cutLines=[];
  for(let sh=1;sh<=stock&&rem.some(q=>q>0);sh++){let offset=0,had=false;while(offset<L-eps&&rem.some(q=>q>0)){const slabLen=Math.min(blade,L-offset);if(slabLen<=eps)break;let free=[{x:offset,y:0,w:slabLen,h:W,active:true}],slabPlaced=0;
   while(true){let best=null,bestScore=Infinity;for(let fi=0;fi<free.length;fi++){const fr=free[fi];if(!fr.active)continue;for(let pi=0;pi<parts.length;pi++){if(rem[pi]<=0)continue;const p=parts[pi];for(let rot=0;rot<=1;rot++){if(rot===1&&(!p.canRotate||Math.abs(p.l-p.w)<eps))continue;const pw=rot?p.w:p.l,ph=rot?p.l:p.w;if(pw>fr.w+eps||ph>fr.h+eps)continue;const waste=fr.w*fr.h-pw*ph,side=Math.abs((fr.w-pw)-(fr.h-ph));let sc;switch(strategy){case 1:sc=waste+side*.001-pw*ph*1e-7;break;case 2:sc=Math.min(fr.w-pw,fr.h-ph)*1e6+Math.max(fr.w-pw,fr.h-ph)-pw*ph*1e-7;break;case 3:sc=Math.max(fr.w-pw,fr.h-ph)*1e6+Math.min(fr.w-pw,fr.h-ph)-pw*ph*1e-7;break;case 4:sc=waste+(fr.w-pw)*(fr.h-ph)*1e-5+side*1e-4-pw*ph*1e-6;break;default:sc=-pw*ph;}if(sc<bestScore){bestScore=sc;best={fi,pi,rot,pw,ph,fr:{...fr}};}}}}
    if(!best)break;const {fi,pi,rot,pw,ph,fr}=best,rw=Math.max(0,fr.w-pw-kerf),rh=Math.max(0,fr.h-ph-kerf),remNow=rem.slice();remNow[pi]--;const splitA=rw*fr.h+pw*rh,splitB=rw*ph+fr.w*rh,futureA=splitFutureScore(parts,remNow,rw,fr.h,pw,rh,kerf),futureB=splitFutureScore(parts,remNow,rw,ph,fr.w,rh,kerf),useA=futureA>futureB+eps||(Math.abs(futureA-futureB)<=eps&&splitA>=splitB);
    placements.push({sheet:sh,x:fr.x,y:fr.y,w:pw,h:ph,i:pi,rot,cutNo:placements.length+1,slab:offset});rem[pi]--;partArea+=pw*ph;slabPlaced++;had=true;if(rot)rotations++;free[fi].active=false;
-   if(useA){if(rw>eps&&fr.h>eps){free.push({x:fr.x+pw+kerf,y:fr.y,w:rw,h:fr.h,active:true});cuts++;if(kerf>0)kerfArea+=kerf*fr.h;}if(rh>eps&&pw>eps){free.push({x:fr.x,y:fr.y+ph+kerf,w:pw,h:rh,active:true});cuts++;if(kerf>0)kerfArea+=kerf*pw;}}
-   else{if(rw>eps&&ph>eps){free.push({x:fr.x+pw+kerf,y:fr.y,w:rw,h:ph,active:true});cuts++;if(kerf>0)kerfArea+=kerf*ph;}if(rh>eps&&fr.w>eps){free.push({x:fr.x,y:fr.y+ph+kerf,w:fr.w,h:rh,active:true});cuts++;if(kerf>0)kerfArea+=kerf*fr.w;}}
+   if(useA){if(rw>eps&&fr.h>eps){cutLines.push({sheet:sh,x:fr.x+pw+kerf/2,y:fr.y,w:0,h:fr.h});free.push({x:fr.x+pw+kerf,y:fr.y,w:rw,h:fr.h,active:true});cuts++;if(kerf>0)kerfArea+=kerf*fr.h;}if(rh>eps&&pw>eps){cutLines.push({sheet:sh,x:fr.x,y:fr.y+ph+kerf/2,w:pw,h:0});free.push({x:fr.x,y:fr.y+ph+kerf,w:pw,h:rh,active:true});cuts++;if(kerf>0)kerfArea+=kerf*pw;}}
+   else{if(rw>eps&&ph>eps){cutLines.push({sheet:sh,x:fr.x+pw+kerf/2,y:fr.y,w:0,h:ph});free.push({x:fr.x+pw+kerf,y:fr.y,w:rw,h:ph,active:true});cuts++;if(kerf>0)kerfArea+=kerf*ph;}if(rh>eps&&fr.w>eps){cutLines.push({sheet:sh,x:fr.x,y:fr.y+ph+kerf/2,w:fr.w,h:0});free.push({x:fr.x,y:fr.y+ph+kerf,w:fr.w,h:rh,active:true});cuts++;if(kerf>0)kerfArea+=kerf*fr.w;}}
   }
   if(slabPlaced===0)break;
-  // Move a contiguous row of parts apart and distribute the end offcut
-  // into equal full-width strips between the parts (plus the final edge strip).
-  for(const fr of free){
-   if(!fr.active||fr.w<=eps||fr.h<=eps)continue;
-   const row=placements.filter(p=>p.sheet===sh&&Math.abs(p.slab-offset)<eps&&Math.abs(p.y-fr.y)<eps)
-     .sort((a,b)=>a.x-b.x);
-   if(row.length<2)continue;
-   // Same-type rows stay tightly nested; only mixed rows need redistributed gaps.
-   if(row.every(p=>p.i===row[0].i))continue;
-   const rowH=row[0].h;
-   if(row.some(p=>Math.abs(p.h-rowH)>eps))continue;
-   let end=row[0].x+row[0].w;
-   let contiguous=true;
-   for(let j=1;j<row.length;j++){
-    if(Math.abs(row[j].x-(end+kerf))>eps){contiguous=false;break;}
-    end=row[j].x+row[j].w;
-   }
-   if(!contiguous||Math.abs(end-fr.x)>eps)continue;
-   const n=row.length,each=(fr.w-(2*n-1)*kerf)/n;
-   if(each<=eps)continue;
-   const shifts=row.map((p,j)=>j*(each+2*kerf));
-   let collision=false;
-   for(let j=0;j<n;j++){
-    const p=row[j],nx=p.x+shifts[j];
-    for(const other of placements){
-     if(other.sheet!==sh||row.includes(other))continue;
-     const overlap=nx<other.x+other.w-eps&&nx+p.w>other.x+eps&&p.y<other.y+other.h-eps&&p.y+p.h>other.y+eps;
-     if(overlap){collision=true;break;}
-    }
-    if(collision)break;
-   }
-   if(collision)continue;
-   for(let j=0;j<n;j++)row[j].x+=shifts[j];
-   const cutLines=[];
-   for(let j=0;j<n;j++){
-    const p=row[j],gx=p.x+p.w+kerf;
-    remainders.push({sheet:sh,x:gx,y:fr.y,w:each,h:fr.h,single:true,kerf,cutStart:cuts+1});
-    cutLines.push({x:p.x+p.w+kerf/2,y:fr.y,w:0,h:fr.h});
-    cuts++;
-    if(j<n-1){cutLines.push({x:gx+each+kerf/2,y:fr.y,w:0,h:fr.h});cuts++;}
-   }
-   if(kerf>0)kerfArea+=(2*n-1)*kerf*fr.h;
-   remainders[remainders.length-n].cutLines=cutLines;
-  }
-  if(offset+slabLen<L-eps){cuts++;if(kerf>0)kerfArea+=W*kerf;offset+=slabLen+kerf;}else break;
+  // Preserve the actual free rectangles left by the guillotine split tree.
+  for(const fr of free){if(fr.active&&fr.w>eps&&fr.h>eps)remainders.push({sheet:sh,x:fr.x,y:fr.y,w:fr.w,h:fr.h,single:true,kerf});}
+  if(offset+slabLen<L-eps){cutLines.push({sheet:sh,x:offset+slabLen+kerf/2,y:0,w:0,h:W});cuts++;if(kerf>0)kerfArea+=W*kerf;offset+=slabLen+kerf;}else break;
  }if(had)used=sh;else break;}
- const sheetCutLines=[];
- for(let sh=1;sh<=used;sh++){
-  const onSheet=placements.filter(p=>p.sheet===sh);
-  const upper=onSheet.filter(p=>Math.abs(p.w-717)<eps&&Math.abs(p.h-635)<eps).sort((a,b)=>a.x-b.x);
-  const lower=onSheet.filter(p=>Math.abs(p.w-823)<eps&&Math.abs(p.h-452)<eps).sort((a,b)=>a.x-b.x);
-  if(upper.length!==3||lower.length<1||lower.length>3)continue;
-  const uy=Math.min(...upper.map(p=>p.y)),ly=Math.min(...lower.map(p=>p.y));
-  if(Math.abs(uy)>eps||Math.abs(ly-635)>eps)continue;
-  const pitch=823+kerf;if(2*pitch+823>L+eps)continue;
-  for(let j=0;j<3;j++)upper[j].x=j*pitch;
-  for(let j=0;j<lower.length;j++)lower[j].x=j*pitch;
-  remainders=remainders.filter(q=>q.sheet!==sh);
-  for(let j=0;j<3;j++){const gx=j*pitch+717+kerf,gw=(j<2?pitch-(717+kerf):L-gx);if(gw>eps)remainders.push({sheet:sh,x:gx,y:0,w:gw,h:635,single:true,kerf});}
-  for(let j=0;j<3;j++)if(j>=lower.length){const gx=j*pitch+823+kerf,gw=(j<2?pitch-(823+kerf):L-gx);if(gw>eps)remainders.push({sheet:sh,x:j*pitch,y:635,w:823,h:452,single:true,kerf});}
-  const rightX=lower.length*pitch+(lower.length-1<0?0:0);
-  const scrapY=635+kerf+452+kerf;if(W-scrapY>eps)remainders.push({sheet:sh,x:0,y:scrapY,w:L,h:W-scrapY,single:true,kerf});
-  sheetCutLines.push({sheet:sh,vertical:[pitch,2*pitch],horizontal:[635+kerf/2,635+kerf+452+kerf/2]});
- }
- return {parts,rem,placements,remainders,sheetCutLines,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
+ return {parts,rem,placements,remainders,cutLines,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
 }
 function optimize(parts,L,W,blade,kerf,stock){let best=null;for(let order=1;order<=12;order++)for(let strategy=1;strategy<=5;strategy++){const x=packOneTrial(parts,L,W,blade,kerf,stock,order,strategy);if(!best||x.placed>best.placed||(x.placed===best.placed&&x.used<best.used)||(x.placed===best.placed&&x.used===best.used&&x.kerfArea<best.kerfArea-eps)||(x.placed===best.placed&&x.used===best.used&&Math.abs(x.kerfArea-best.kerfArea)<=eps&&x.rotations<best.rotations)||(x.placed===best.placed&&x.used===best.used&&Math.abs(x.kerfArea-best.kerfArea)<=eps&&x.rotations===best.rotations&&x.cuts<best.cuts))best=x;}return best;}
 function calc(){try{const L=+$('sheetL').value,W=+$('sheetW').value,t=+$('thickness').value,stock=+$('stockQty').value,k=+$('kerf').value,d=+$('density').value,blade=+$('blade').value,global=$('rotate').value==='yes';if(![L,W,t,stock,d,blade].every(Number.isFinite)||L<=0||W<=0||t<=0||stock<1||stock>500||d<=0||blade<=0||k<0)throw Error('مشخصات ورق، تیغه، چگالی یا دستگاه را بررسی کنید.');const feed=Math.max(L,W),cross=Math.min(L,W);if(cross>blade+eps)throw Error('عرض ورق از حداکثر طول برش دستگاه بیشتر است.');const parts=[...$('parts').rows].map((tr,i)=>{const a=tr.querySelectorAll('input,select');return {code:a[0].value.trim()||`P${i+1}`,l:+a[1].value,w:+a[2].value,qty:+a[3].value,rot:a[4].value,canRotate:a[4].value==='default'?global:a[4].value==='yes'}}).filter(p=>p.qty>0);if(!parts.length||parts.some(p=>p.l<=0||p.w<=0||!Number.isInteger(p.qty)||p.qty<0))throw Error('ابعاد و تعداد قطعات را بررسی کنید.');if(parts.reduce((a,p)=>a+p.qty,0)>50000)throw Error('تعداد کل قطعات از سقف آزمایشی ۵۰۰۰۰ بیشتر است.');const result=optimize(parts,feed,cross,blade,k,stock);result.feed=feed;result.cross=cross;result.thickness=t;result.density=d;result.stock=stock;result.kerf=k;result.sheetArea=feed*cross;result.total=parts.reduce((a,p)=>a+p.qty,0);result.sheetWeight=result.sheetArea*t*d/1e6;lastResult=result;render(result);$('status').textContent=result.rem.reduce((a,b)=>a+b,0)?`محاسبه انجام شد؛ ${result.rem.reduce((a,b)=>a+b,0)} قطعه باقی مانده است.`:'محاسبه انجام شد.';$('results').classList.remove('hidden');localStorage.setItem('nik-last-input',JSON.stringify({L,W,t,stock,k,d,blade,global,parts,material:$('material').value}));}catch(e){$('status').textContent=e.message;$('results').classList.add('hidden')}}
@@ -102,10 +42,7 @@ function drawMaps(r){
    const cx=x+w/2,cy=y+h/2,fs=Math.max(6,Math.min(10,Math.min(w,h)*.22));
    return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#e2e8f0" stroke="#b91c1c" stroke-width="1.2"/><text x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="middle" font-size="'+fs+'" font-weight="700" fill="#991b1b">'+q.w.toFixed(1)+' × '+q.h.toFixed(1)+'</text></g>';
   }).join('');
-  const cutOverlay=(r.sheetCutLines||[]).filter(v=>v.sheet===sh).map(v=>[
-   ...v.vertical.map(x=>'<line x1="'+(x*scale)+'" y1="0" x2="'+(x*scale)+'" y2="'+svgH+'" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>'),
-   ...v.horizontal.map(y=>'<line x1="0" y1="'+(y*scale)+'" x2="'+svgW+'" y2="'+(y*scale)+'" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>')
-  ].join('')).join('');
+  const cutOverlay=(r.cutLines||[]).filter(v=>v.sheet===sh).map(v=>'<line x1="'+(v.x*scale)+'" y1="'+(v.y*scale)+'" x2="'+((v.x+v.w)*scale)+'" y2="'+((v.y+v.h)*scale)+'" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>').join('');
   const rects=ps.map(p=>{const x=p.x*scale,y=p.y*scale,w=p.w*scale,h=p.h*scale,cx=x+w/2,cy=y+h/2,ls=Math.max(8,Math.min(13,Math.min(w,h)*.18)),es=Math.max(7,Math.min(11,Math.min(w,h)*.14)),code=esc(r.parts[p.i].code);
    return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+colors[p.i%colors.length]+'" stroke="#1e293b" stroke-width="1.3"/>'+
    '<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" dominant-baseline="middle" font-size="'+ls+'" font-weight="700" fill="#0f172a">'+code+'</text>'+
