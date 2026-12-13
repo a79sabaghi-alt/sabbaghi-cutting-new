@@ -23,7 +23,22 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
    if(useA){if(rw>eps&&fr.h>eps){free.push({x:fr.x+pw+kerf,y:fr.y,w:rw,h:fr.h,active:true});cuts++;if(kerf>0)kerfArea+=kerf*fr.h;}if(rh>eps&&pw>eps){free.push({x:fr.x,y:fr.y+ph+kerf,w:pw,h:rh,active:true});cuts++;if(kerf>0)kerfArea+=kerf*pw;}}
    else{if(rw>eps&&ph>eps){free.push({x:fr.x+pw+kerf,y:fr.y,w:rw,h:ph,active:true});cuts++;if(kerf>0)kerfArea+=kerf*ph;}if(rh>eps&&fr.w>eps){free.push({x:fr.x,y:fr.y+ph+kerf,w:fr.w,h:rh,active:true});cuts++;if(kerf>0)kerfArea+=kerf*fr.w;}}
   }
-  if(slabPlaced===0)break;for(const fr of free){if(fr.active&&fr.w>eps&&fr.h>eps){const ratio=Math.max(fr.w/fr.h,fr.h/fr.w);if(ratio>=2.5){const horizontal=fr.w>=fr.h,axis=horizontal?fr.w:fr.h,cross=horizontal?fr.h:fr.w,each=(axis-2*kerf)/3;if(each>eps){remainders.push({sheet:sh,x:fr.x,y:fr.y,w:fr.w,h:fr.h,horizontal,each,cross,kerf,cutStart:cuts+1});cuts+=2;if(kerf>0)kerfArea+=2*kerf*cross;}}}}if(offset+slabLen<L-eps){cuts++;if(kerf>0)kerfArea+=W*kerf;offset+=slabLen+kerf;}else break;
+  if(slabPlaced===0)break;
+  // Split each independent guillotine offcut, never across a placed part.
+  for(const fr of free){
+   if(!fr.active||fr.w<=eps||fr.h<=eps)continue;
+   const ratio=Math.max(fr.w/fr.h,fr.h/fr.w);
+   if(ratio<2.5)continue;
+   const horizontal=fr.w>=fr.h,axis=horizontal?fr.w:fr.h,cross=horizontal?fr.h:fr.w;
+   const each=(axis-2*kerf)/3;
+   if(each<=eps)continue;
+   const cutsHere=horizontal
+    ?[{x:fr.x+each,y:fr.y,w:0,h:fr.h},{x:fr.x+2*each+kerf,y:fr.y,w:0,h:fr.h}]
+    :[{x:fr.x,y:fr.y+each,w:fr.w,h:0},{x:fr.x,y:fr.y+2*each+kerf,w:fr.w,h:0}];
+   remainders.push({sheet:sh,x:fr.x,y:fr.y,w:fr.w,h:fr.h,horizontal,each,cross,kerf,cutStart:cuts+1,cuts:cutsHere});
+   cuts+=2;if(kerf>0)kerfArea+=2*kerf*cross;
+  }
+  if(offset+slabLen<L-eps){cuts++;if(kerf>0)kerfArea+=W*kerf;offset+=slabLen+kerf;}else break;
  }if(had)used=sh;else break;}
  return {parts,rem,placements,remainders,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
 }
