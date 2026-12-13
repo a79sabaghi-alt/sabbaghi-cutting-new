@@ -30,7 +30,7 @@
 <label>حداکثر طول برش دستگاه (mm)<input id="blade" type="number" value="2500" min="1"></label>
 <label>چرخش قطعات<select id="rotate"><option value="yes">مجاز</option><option value="no">غیرمجاز</option></select></label>
 </div><p class="hint">با انتخاب جنس، چگالی به‌صورت خودکار تنظیم می‌شود؛ در حالت «چگالی دلخواه» می‌توانید مقدار را دستی وارد کنید.</p></section>
-<section class="panel" id="partsPanel"><div class="sectionhead"><h2>۲. قطعات سفارش</h2><button id="addPart" class="secondary">+ افزودن قطعه</button></div>
+<section class="panel" id="partsPanel"><div class="sectionhead"><h2>۲. قطعات سفارش</h2><button id="addPart" class="secondary add-part-button" type="button" aria-label="افزودن ردیف قطعه جدید">＋ افزودن قطعه</button></div>
 <div class="tablewrap"><table><thead><tr><th>کد</th><th>طول</th><th>عرض</th><th>تعداد</th><th>چرخش</th><th></th></tr></thead><tbody id="parts"></tbody></table></div>
 <p class="hint">ابعاد بر حسب میلی‌متر است. اگر چرخش هر قطعه روی «پیش‌فرض» باشد، تنظیم کلی بالا اعمال می‌شود.</p>
 </section>
@@ -43,6 +43,6 @@
 <section class="panel"><h2>یادآوری فنی</h2><p class="hint">این برنامه، الگوی نواری/گیوتینی را با چند اولویت و حالت چرخش بررسی می‌کند. قبل از استفاده تولیدی، مسیر و ترتیب برش هر نقشه باید توسط اپراتور و مسئول فنی تأیید شود.</p></section>
 </section>
 </main><footer>SABBAGHI • بهینه‌ساز برش ورق • داده‌ها فقط روی همین دستگاه ذخیره می‌شوند</footer>
-<script src="printer.js"></script>
+
 <script src="app.js"></script>
 </body></html>
