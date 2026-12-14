@@ -31,25 +31,31 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
  return {parts,rem,placements,remainders,cutLines,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
 }
 function optimize(parts,L,W,blade,kerf,stock){
- // Multi-start search using the actual guillotine free-rectangle splitter.
- // No post-placement shifting: every placement stays inside the rectangle
- // produced by the previous guillotine cuts.
+ // Evaluate every order/split strategy. Never stop at the first complete
+ // one-sheet layout: later trials may leave more useful reusable remnants.
  const orders=[0,1,2,3,4,5,7,8,9,11,12],strategies=[0,1,2,3,4];
  let best=null;
+ const remQuality=r=>{
+  const areas=(r.remainders||[]).map(x=>Math.max(0,x.w)*Math.max(0,x.h)).sort((a,b)=>b-a);
+  return {largest:areas[0]||0,concentration:areas.reduce((sum,a)=>sum+a*a,0),count:areas.length};
+ };
  const better=(a,b)=>{
   if(!b)return true;
   if(a.placed!==b.placed)return a.placed>b.placed;
   if(Math.abs(a.partArea-b.partArea)>eps)return a.partArea>b.partArea;
   if(a.used!==b.used)return a.used<b.used;
-  const ar=a.rem.reduce((s,n)=>s+n,0),br=b.rem.reduce((s,n)=>s+n,0);
+  const ar=a.rem.reduce((sum,n)=>sum+n,0),br=b.rem.reduce((sum,n)=>sum+n,0);
   if(ar!==br)return ar<br;
+  const aq=remQuality(a),bq=remQuality(b);
+  if(Math.abs(aq.largest-bq.largest)>eps)return aq.largest>bq.largest;
+  if(Math.abs(aq.concentration-bq.concentration)>eps)return aq.concentration>bq.concentration;
+  if(aq.count!==bq.count)return aq.count<bq.count;
   return a.cuts<b.cuts;
  };
  for(const orderMode of orders){
   for(const strategy of strategies){
    const trial=packOneTrial(parts,L,W,blade,kerf,stock,orderMode,strategy);
    if(better(trial,best))best=trial;
-   if(best&&best.rem.every(n=>n===0)&&best.used===1)return best;
   }
  }
  return best||packOneTrial(parts,L,W,blade,kerf,stock,0,0);
