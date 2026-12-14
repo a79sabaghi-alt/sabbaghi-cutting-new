@@ -30,7 +30,7 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
  }if(had)used=sh;else break;}
  return {parts,rem,placements,remainders,cutLines,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
 }
-function optimize(parts,L,W,blade,kerf,stock){
+function optimizeBands(parts,L,W,blade,kerf,stock){
  // Guillotine band optimizer: each row is a real one-dimensional pattern;
  // horizontal full-width cuts separate bands, then vertical cuts separate parts.
  const eps=1e-7, maxPerBand=6, beamLimit=160, patternLimit=1600;
@@ -166,6 +166,29 @@ function optimize(parts,L,W,blade,kerf,stock){
  remainders.splice(0,remainders.length,...alignedRemainders);
  const result={parts,rem:remaining,placements,remainders,cutLines,used,partArea,kerfArea:0,cuts:cutLines.length,rotations,orderMode:0,strategy:0,placed:placements.length};
  return result;
+}
+// Multi-start deterministic search: compare independent guillotine packing orders
+// and retain the candidate that produces the most parts with the fewest sheets.
+function optimize(parts,L,W,blade,kerf,stock){
+ const candidates=[];
+ for(let order=0;order<=12;order++){
+  for(let strategy=0;strategy<=4;strategy++){
+   const r=packOneTrial(parts,L,W,blade,kerf,stock,order,strategy);
+   candidates.push(r);
+  }
+ }
+ // Keep the band planner as another candidate; it may find layouts the free-rectangle
+ // planner misses. A stable tie-break makes identical inputs produce identical output.
+ candidates.push(optimizeBands(parts,L,W,blade,kerf,stock));
+ candidates.sort((a,b)=>
+   b.placed-a.placed ||
+   a.used-b.used ||
+   b.partArea-a.partArea ||
+   a.cuts-b.cuts ||
+   a.orderMode-b.orderMode ||
+   a.strategy-b.strategy
+ );
+ return candidates[0];
 }
 function calc(){try{const L=+$('sheetL').value,W=+$('sheetW').value,t=+$('thickness').value,stock=+$('stockQty').value,k=+$('kerf').value,d=+$('density').value,blade=+$('blade').value,global=$('rotate').value==='yes';if(![L,W,t,stock,d,blade].every(Number.isFinite)||L<=0||W<=0||t<=0||stock<1||stock>500||d<=0||blade<=0||k<0)throw Error('مشخصات ورق، تیغه، چگالی یا دستگاه را بررسی کنید.');const feed=Math.max(L,W),cross=Math.min(L,W);if(cross>blade+eps)throw Error('عرض ورق از حداکثر طول برش دستگاه بیشتر است.');const parts=[...$('parts').rows].map((tr,i)=>{const a=tr.querySelectorAll('input,select');return {code:a[0].value.trim()||`P${i+1}`,l:+a[1].value,w:+a[2].value,qty:+a[3].value,rot:a[4].value,canRotate:a[4].value==='default'?global:a[4].value==='yes'}}).filter(p=>p.qty>0);if(!parts.length||parts.some(p=>p.l<=0||p.w<=0||!Number.isInteger(p.qty)||p.qty<0))throw Error('ابعاد و تعداد قطعات را بررسی کنید.');if(parts.reduce((a,p)=>a+p.qty,0)>50000)throw Error('تعداد کل قطعات از سقف آزمایشی ۵۰۰۰۰ بیشتر است.');const result=optimize(parts,cross,feed,blade,k,stock);
 // Optimize in the machine orientation: x is sheet width (under the blade), y is feed direction.
