@@ -31,141 +31,28 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
  return {parts,rem,placements,remainders,cutLines,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
 }
 function optimize(parts,L,W,blade,kerf,stock){
- // Guillotine band optimizer: each row is a real one-dimensional pattern;
- // horizontal full-width cuts separate bands, then vertical cuts separate parts.
- const eps=1e-7, maxPerBand=6, beamLimit=160, patternLimit=1600;
- const variants=[];
- parts.forEach((p,i)=>{
-  const opts=[{w:p.l,h:p.w,rot:0}];
-  if(p.canRotate&&Math.abs(p.l-p.w)>eps)opts.push({w:p.w,h:p.l,rot:1});
-  opts.forEach(o=>variants.push({...o,i}));
- });
- const patterns=[],seen=new Set(),counts=parts.map(p=>p.qty);
- function gen(start,items,cnt,width,height,area){
-  if(patterns.length>=patternLimit)return;
-  if(items.length){
-   const key=cnt.join(",")+"|"+items.map(z=>z.i+":"+z.rot).join(",");
-   if(!seen.has(key)){seen.add(key);patterns.push({items:items.slice(),cnt:cnt.slice(),width,height,area});}
-  }
-  if(items.length>=maxPerBand)return;
-  for(let vi=start;vi<variants.length;vi++){
-   const v=variants[vi],p=parts[v.i];
-   if(cnt[v.i]>=p.qty)continue;
-   const nw=width+(items.length?kerf:0)+v.w;
-   if(nw>L+eps)continue;
-   // The shear cuts only across the sheet width. Keep every band (feed-direction cut span) within blade capacity.
-   if(Math.max(height,v.h)>blade+eps)continue;
-   cnt[v.i]++;items.push(v);
-   gen(vi,items,cnt,nw,Math.max(height,v.h),area+v.w*v.h);
-   items.pop();cnt[v.i]--;
+ // Multi-start search using the actual guillotine free-rectangle splitter.
+ // No post-placement shifting: every placement stays inside the rectangle
+ // produced by the previous guillotine cuts.
+ const orders=[0,1,2,3,4,5,7,8,9,11,12],strategies=[0,1,2,3,4];
+ let best=null;
+ const better=(a,b)=>{
+  if(!b)return true;
+  if(a.placed!==b.placed)return a.placed>b.placed;
+  if(Math.abs(a.partArea-b.partArea)>eps)return a.partArea>b.partArea;
+  if(a.used!==b.used)return a.used<b.used;
+  const ar=a.rem.reduce((s,n)=>s+n,0),br=b.rem.reduce((s,n)=>s+n,0);
+  if(ar!==br)return ar<br;
+  return a.cuts<b.cuts;
+ };
+ for(const orderMode of orders){
+  for(const strategy of strategies){
+   const trial=packOneTrial(parts,L,W,blade,kerf,stock,orderMode,strategy);
+   if(better(trial,best))best=trial;
+   if(best&&best.rem.every(n=>n===0)&&best.used===1)return best;
   }
  }
- gen(0,[],parts.map(()=>0),0,0,0);
- patterns.sort((a,b)=>(b.area/Math.max(1,b.height))-(a.area/Math.max(1,a.height))||b.area-a.area);
- const remaining=parts.map(p=>p.qty),placements=[],remainders=[],cutLines=[];
- let used=0,partArea=0,cuts=0,rotations=0,cutNo=0;
- for(let sh=1;sh<=stock&&remaining.some(q=>q>0);sh++){
-  let beam=[{y:0,rem:remaining.slice(),bands:[],area:0,placed:0}];
-  let best=beam[0];
-  for(let depth=0;depth<Math.min(8,Math.floor(W/Math.max(1,Math.min(...variants.map(v=>v.h))))+1);depth++){
-   const next=[],dedup=new Set();
-   for(const st of beam){
-    if(st.area>best.area+eps||(Math.abs(st.area-best.area)<=eps&&st.placed>best.placed))best=st;
-    for(const pat of patterns){
-     if(pat.height<=0||st.y+pat.height+(st.bands.length?kerf:0)>W+eps)continue;
-     if(pat.cnt.some((n,i)=>n>st.rem[i]))continue;
-     const y=st.y+(st.bands.length?kerf:0),nr=st.rem.map((n,i)=>n-pat.cnt[i]);
-     const ns={y:y+pat.height,rem:nr,bands:st.bands.concat([{pat,y}]),area:st.area+pat.area,placed:st.placed+pat.items.length};
-     const key=ns.y.toFixed(3)+"|"+nr.join(",");
-     if(!dedup.has(key)){dedup.add(key);next.push(ns);}
-    }
-   }
-   if(!next.length)break;
-   next.sort((a,b)=>b.area-a.area||b.placed-a.placed||a.y-b.y);
-   beam=next.slice(0,beamLimit);
-  }
-  for(const st of beam)if(st.area>best.area+eps||(Math.abs(st.area-best.area)<=eps&&st.placed>best.placed))best=st;
-  if(!best.placed)break;
-  let sheetHas=false;
-  best.bands.forEach((band,bi)=>{
-   const pat=band.pat;let x=0;
-   pat.items.forEach((it,ii)=>{
-    if(ii)x+=kerf;
-    const p={sheet:sh,x,y:band.y,w:it.w,h:it.h,i:it.i,rot:it.rot,cutNo:++cutNo,slab:0};
-    placements.push(p);partArea+=it.w*it.h;rotations+=it.rot;sheetHas=true;x+=it.w;
-    if(band.pat.height>it.h+eps)remainders.push({sheet:sh,x:p.x,y:band.y+it.h+kerf,w:it.w,h:band.pat.height-it.h-kerf,single:true,kerf});
-    if(ii<pat.items.length-1)cutLines.push({sheet:sh,x:x+kerf/2,y:band.y,w:0,h:pat.height});
-   });
-   if(x<L-eps)remainders.push({sheet:sh,x:x+kerf,y:band.y,w:L-x-kerf,h:pat.height,single:true,kerf});
-   if(bi<best.bands.length-1)cutLines.push({sheet:sh,x:0,y:band.y+pat.height+kerf/2,w:L,h:0});
-  });
-  const bottom= W-best.y;
-  if(bottom>eps)remainders.push({sheet:sh,x:0,y:best.y+kerf,w:L,h:Math.max(0,bottom-kerf),single:true,kerf});
-  best.rem.forEach((n,i)=>remaining[i]=n);
-  if(sheetHas)used=sh;else break;
- }
- // Align nearby vertical cut edges between neighboring bands.  A whole suffix
- // of a band is shifted together, so dimensions and part order never change.
- const maxShift=100;
- for(let pass=0;pass<2;pass++){
-  for(let sh=1;sh<=used;sh++){
-   const sheetBands=[...new Set(placements.filter(p=>p.sheet===sh).map(p=>p.y))].sort((a,b)=>a-b);
-   for(const y of sheetBands){
-    const band=placements.filter(p=>p.sheet===sh&&Math.abs(p.y-y)<eps).sort((a,b)=>a.x-b.x);
-    if(band.length<2)continue;
-    const otherEdges=[];
-    for(const oy of sheetBands){if(Math.abs(oy-y)<eps)continue;for(const q of placements.filter(p=>p.sheet===sh&&Math.abs(p.y-oy)<eps)){otherEdges.push(q.x,q.x+q.w);}}
-    if(!otherEdges.length)continue;
-    for(let i=1;i<band.length;i++){
-     const next=band[i],prev=band[i-1],minStart=prev.x+prev.w+kerf;
-     let bestDelta=0,bestAbs=Infinity;
-     for(const edge of otherEdges){
-      for(const targetStart of [edge,edge-next.w]){
-       const delta=targetStart-next.x,ad=Math.abs(delta);
-       if(ad<0.01||ad>maxShift||ad>=bestAbs)continue;
-       if(targetStart<minStart-eps)continue;
-       const suffix=band.slice(i);
-       const end=Math.max(...suffix.map(p=>p.x+p.w))+delta;
-       if(end>L+eps)continue;
-       let valid=true;
-       for(let j=i+1;j<band.length;j++)if(band[j].x+delta<band[j-1].x+band[j-1].w+kerf-eps)valid=false;
-       if(valid){bestDelta=delta;bestAbs=ad;}
-      }
-     }
-     if(bestAbs<Infinity){for(let j=i;j<band.length;j++)band[j].x+=bestDelta;}
-    }
-   }
-  }
- }
- // Rebuild cut paths and usable offcuts from the adjusted geometry.
- const horizontalCuts=cutLines.filter(v=>v.w>0);
- const alignedCuts=horizontalCuts.slice(),alignedRemainders=[];
- for(let sh=1;sh<=used;sh++){
-  const ys=[...new Set(placements.filter(p=>p.sheet===sh).map(p=>p.y))].sort((a,b)=>a-b);
-  let bottom=0;
-  for(const y of ys){
-   const band=placements.filter(p=>p.sheet===sh&&Math.abs(p.y-y)<eps).sort((a,b)=>a.x-b.x);
-   const bh=Math.max(...band.map(p=>p.h));bottom=Math.max(bottom,y+bh);
-   for(let i=0;i<band.length;i++){
-    const p=band[i],right=p.x+p.w;
-    if(i<band.length-1){
-     alignedCuts.push({sheet:sh,x:right+kerf/2,y,w:0,h:bh});
-     const gapStart=right+kerf,gapEnd=band[i+1].x;
-     if(gapEnd>gapStart+eps)alignedCuts.push({sheet:sh,x:gapEnd-kerf/2,y,w:0,h:bh});
-     if(gapEnd>gapStart+eps)alignedRemainders.push({sheet:sh,x:gapStart,y,w:gapEnd-gapStart,h:bh,single:true,kerf});
-    }else if(L>right+kerf+eps){
-     alignedRemainders.push({sheet:sh,x:right+kerf,y,w:L-right-kerf,h:bh,single:true,kerf});
-    }
-    const topY=y+p.h+kerf,topH=bh-p.h-kerf;
-    if(topH>eps)alignedRemainders.push({sheet:sh,x:p.x,y:topY,w:p.w,h:topH,single:true,kerf});
-   }
-  }
-  if(W>bottom+kerf+eps)alignedRemainders.push({sheet:sh,x:0,y:bottom+kerf,w:L,h:W-bottom-kerf,single:true,kerf});
- }
- cutLines.splice(0,cutLines.length,...alignedCuts);
- remainders.splice(0,remainders.length,...alignedRemainders);
- const result={parts,rem:remaining,placements,remainders,cutLines,used,partArea,kerfArea:0,cuts:cutLines.length,rotations,orderMode:0,strategy:0,placed:placements.length};
- return result;
+ return best||packOneTrial(parts,L,W,blade,kerf,stock,0,0);
 }
 function calc(){try{const L=+$('sheetL').value,W=+$('sheetW').value,t=+$('thickness').value,stock=+$('stockQty').value,k=+$('kerf').value,d=+$('density').value,blade=+$('blade').value,global=$('rotate').value==='yes';if(![L,W,t,stock,d,blade].every(Number.isFinite)||L<=0||W<=0||t<=0||stock<1||stock>500||d<=0||blade<=0||k<0)throw Error('مشخصات ورق، تیغه، چگالی یا دستگاه را بررسی کنید.');const feed=Math.max(L,W),cross=Math.min(L,W);if(cross>blade+eps)throw Error('عرض ورق از حداکثر طول برش دستگاه بیشتر است.');const parts=[...$('parts').rows].map((tr,i)=>{const a=tr.querySelectorAll('input,select');return {code:a[0].value.trim()||`P${i+1}`,l:+a[1].value,w:+a[2].value,qty:+a[3].value,rot:a[4].value,canRotate:a[4].value==='default'?global:a[4].value==='yes'}}).filter(p=>p.qty>0);if(!parts.length||parts.some(p=>p.l<=0||p.w<=0||!Number.isInteger(p.qty)||p.qty<0))throw Error('ابعاد و تعداد قطعات را بررسی کنید.');if(parts.reduce((a,p)=>a+p.qty,0)>50000)throw Error('تعداد کل قطعات از سقف آزمایشی ۵۰۰۰۰ بیشتر است.');const result=optimize(parts,cross,feed,blade,k,stock);
 // Optimize in the machine orientation: x is sheet width (under the blade), y is feed direction.
