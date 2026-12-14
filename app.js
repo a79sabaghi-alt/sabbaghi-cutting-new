@@ -7,8 +7,22 @@ const eps=1e-7;
 function partOrder(a,b,mode){
  const aa=a.l*a.w,ba=b.l*b.w,am=Math.max(a.l,a.w),bm=Math.max(b.l,b.w),an=Math.min(a.l,a.w),bn=Math.min(b.l,b.w);
  let av,bv;
- switch(mode){case 1:av=aa;bv=ba;break;case 2:av=am;bv=bm;break;case 3:av=an;bv=bn;break;case 4:av=a.w;bv=b.w;break;case 5:av=a.l;bv=b.l;break;case 6:av=a.qty;bv=b.qty;break;case 7:av=aa;bv=ba;break;case 8:av=am;bv=bm;break;case 9:av=an;bv=bn;break;case 10:av=a.qty;bv=b.qty;break;case 11:av=a.l;bv=b.l;break;case 12:av=a.w;bv=b.w;break;default:av=aa;bv=ba;}
- const asc=[7,8,9,10].includes(mode);if(Math.abs(av-bv)>eps)return asc?av<bv:av>bv;if(asc)return a.qty>b.qty;return aa>ba+eps;
+ switch(mode){
+  case 1:av=aa;bv=ba;break;case 2:av=am;bv=bm;break;case 3:av=an;bv=bn;break;
+  case 4:av=a.w;bv=b.w;break;case 5:av=a.l;bv=b.l;break;case 6:av=a.qty;bv=b.qty;break;
+  case 7:av=aa;bv=ba;break;case 8:av=am;bv=bm;break;case 9:av=an;bv=bn;break;
+  case 10:av=a.qty;bv=b.qty;break;case 11:av=a.l;bv=b.l;break;case 12:av=a.w;bv=b.w;break;
+  case 13:av=a.l+a.w;bv=b.l+b.w;break;
+  case 14:av=a.l/a.w;bv=b.l/b.w;break;
+  case 15:av=a.l+a.w;bv=b.l+b.w;break;
+  case 16:av=a.qty;bv=b.qty;break;
+  case 17:av=Math.max(a.l,a.w)/Math.min(a.l,a.w);bv=Math.max(b.l,b.w)/Math.min(b.l,b.w);break;
+  default:av=aa;bv=ba;
+ }
+ const asc=[7,8,9,10,14,16].includes(mode);
+ if(Math.abs(av-bv)>eps)return asc?av<bv:av>bv;
+ if(asc)return a.qty>b.qty;
+ return aa>ba+eps;
 }
 function fitCountInRect(rw,rh,pw,ph,kerf){if(rw<=eps||rh<=eps||pw<=eps||ph<=eps)return 0;const a=Math.floor((rw+eps)/(pw+kerf)),b=Math.floor((rh+eps)/(ph+kerf));return a>0&&b>0?a*b:0;}
 function splitFutureScore(parts,rem,w1,h1,w2,h2,kerf){
@@ -31,7 +45,7 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
  return {parts,rem,placements,remainders,cutLines,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
 }
 function optimize(parts,L,W,blade,kerf,stock,priority='waste'){
- const orders=[0,1,2,3,4,5,7,8,9,11,12],strategies=[0,1,2,3,4];
+ const orders=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],strategies=[0,1,2,3,4];
  let best=null;
  const remQuality=r=>{
   const areas=(r.remainders||[]).map(x=>Math.max(0,x.w)*Math.max(0,x.h)).sort((a,b)=>b-a);
