@@ -30,9 +30,8 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
  }if(had)used=sh;else break;}
  return {parts,rem,placements,remainders,cutLines,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
 }
-function optimize(parts,L,W,blade,kerf,stock){
- // Evaluate every order/split strategy. Never stop at the first complete
- // one-sheet layout: later trials may leave more useful reusable remnants.
+function optimize(parts,L,W,blade,kerf,stock,priority='waste'){
+ // Compare all order/split trials using the operator's selected objective.
  const orders=[0,1,2,3,4,5,7,8,9,11,12],strategies=[0,1,2,3,4];
  let best=null;
  const remQuality=r=>{
@@ -41,12 +40,17 @@ function optimize(parts,L,W,blade,kerf,stock){
  };
  const better=(a,b)=>{
   if(!b)return true;
+  // Never sacrifice requested pieces or consume more sheets for a secondary objective.
   if(a.placed!==b.placed)return a.placed>b.placed;
-  if(Math.abs(a.partArea-b.partArea)>eps)return a.partArea>b.partArea;
   if(a.used!==b.used)return a.used<b.used;
-  const ar=a.rem.reduce((sum,n)=>sum+n,0),br=b.rem.reduce((sum,n)=>sum+n,0);
-  if(ar!==br)return ar<br;
+  if(Math.abs(a.partArea-b.partArea)>eps)return a.partArea>b.partArea;
   const aq=remQuality(a),bq=remQuality(b);
+  if(priority==='cuts'){
+   if(a.cuts!==b.cuts)return a.cuts<b.cuts;
+   if(Math.abs(aq.largest-bq.largest)>eps)return aq.largest>bq.largest;
+   if(Math.abs(aq.concentration-bq.concentration)>eps)return aq.concentration>bq.concentration;
+   return aq.count<bq.count;
+  }
   if(Math.abs(aq.largest-bq.largest)>eps)return aq.largest>bq.largest;
   if(Math.abs(aq.concentration-bq.concentration)>eps)return aq.concentration>bq.concentration;
   if(aq.count!==bq.count)return aq.count<bq.count;
@@ -60,14 +64,14 @@ function optimize(parts,L,W,blade,kerf,stock){
  }
  return best||packOneTrial(parts,L,W,blade,kerf,stock,0,0);
 }
-function calc(){try{const L=+$('sheetL').value,W=+$('sheetW').value,t=+$('thickness').value,stock=+$('stockQty').value,k=+$('kerf').value,d=+$('density').value,blade=+$('blade').value,global=$('rotate').value==='yes';if(![L,W,t,stock,d,blade].every(Number.isFinite)||L<=0||W<=0||t<=0||stock<1||stock>500||d<=0||blade<=0||k<0)throw Error('مشخصات ورق، تیغه، چگالی یا دستگاه را بررسی کنید.');const feed=Math.max(L,W),cross=Math.min(L,W);if(cross>blade+eps)throw Error('عرض ورق از حداکثر طول برش دستگاه بیشتر است.');const parts=[...$('parts').rows].map((tr,i)=>{const a=tr.querySelectorAll('input,select');return {code:a[0].value.trim()||`P${i+1}`,l:+a[1].value,w:+a[2].value,qty:+a[3].value,rot:a[4].value,canRotate:a[4].value==='default'?global:a[4].value==='yes'}}).filter(p=>p.qty>0);if(!parts.length||parts.some(p=>p.l<=0||p.w<=0||!Number.isInteger(p.qty)||p.qty<0))throw Error('ابعاد و تعداد قطعات را بررسی کنید.');if(parts.reduce((a,p)=>a+p.qty,0)>50000)throw Error('تعداد کل قطعات از سقف آزمایشی ۵۰۰۰۰ بیشتر است.');const result=optimize(parts,cross,feed,blade,k,stock);
+function calc(){try{const L=+$('sheetL').value,W=+$('sheetW').value,t=+$('thickness').value,stock=+$('stockQty').value,k=+$('kerf').value,d=+$('density').value,blade=+$('blade').value,global=$('rotate').value==='yes';if(![L,W,t,stock,d,blade].every(Number.isFinite)||L<=0||W<=0||t<=0||stock<1||stock>500||d<=0||blade<=0||k<0)throw Error('مشخصات ورق، تیغه، چگالی یا دستگاه را بررسی کنید.');const feed=Math.max(L,W),cross=Math.min(L,W);if(cross>blade+eps)throw Error('عرض ورق از حداکثر طول برش دستگاه بیشتر است.');const parts=[...$('parts').rows].map((tr,i)=>{const a=tr.querySelectorAll('input,select');return {code:a[0].value.trim()||`P${i+1}`,l:+a[1].value,w:+a[2].value,qty:+a[3].value,rot:a[4].value,canRotate:a[4].value==='default'?global:a[4].value==='yes'}}).filter(p=>p.qty>0);if(!parts.length||parts.some(p=>p.l<=0||p.w<=0||!Number.isInteger(p.qty)||p.qty<0))throw Error('ابعاد و تعداد قطعات را بررسی کنید.');if(parts.reduce((a,p)=>a+p.qty,0)>50000)throw Error('تعداد کل قطعات از سقف آزمایشی ۵۰۰۰۰ بیشتر است.');const priority=$('optimizationPriority').value||'waste';const result=optimize(parts,cross,feed,blade,k,stock,priority);result.optimizationPriority=priority;
 // Optimize in the machine orientation: x is sheet width (under the blade), y is feed direction.
 // Transpose all geometry back to the familiar 2500 x 1250 display orientation.
 for(const p of result.placements){const x=p.x,y=p.y,w=p.w,h=p.h;p.x=y;p.y=x;p.w=h;p.h=w;}
 for(const q of result.remainders){const x=q.x,y=q.y,w=q.w,h=q.h;q.x=y;q.y=x;q.w=h;q.h=w;}
 for(const q of result.cutLines){const x=q.x,y=q.y,w=q.w,h=q.h;q.x=y;q.y=x;q.w=h;q.h=w;}
 if(result.cutLines.some(q=>Math.max(q.w,q.h)>blade+eps))throw Error('مسیر برش از حداکثر طول تیغه دستگاه بیشتر شده است.');
-result.feed=feed;result.cross=cross;result.thickness=t;result.density=d;result.stock=stock;result.kerf=k;result.sheetArea=feed*cross;result.total=parts.reduce((a,p)=>a+p.qty,0);result.sheetWeight=result.sheetArea*t*d/1e6;lastResult=result;render(result);$('status').textContent=result.rem.reduce((a,b)=>a+b,0)?`محاسبه انجام شد؛ ${result.rem.reduce((a,b)=>a+b,0)} قطعه باقی مانده است.`:'محاسبه انجام شد.';$('results').classList.remove('hidden');localStorage.setItem('nik-last-input',JSON.stringify({L,W,t,stock,k,d,blade,global,parts,material:$('material').value}));}catch(e){$('status').textContent=e.message;$('results').classList.add('hidden')}}
+result.feed=feed;result.cross=cross;result.thickness=t;result.density=d;result.stock=stock;result.kerf=k;result.sheetArea=feed*cross;result.total=parts.reduce((a,p)=>a+p.qty,0);result.sheetWeight=result.sheetArea*t*d/1e6;lastResult=result;render(result);$('status').textContent=result.rem.reduce((a,b)=>a+b,0)?`محاسبه انجام شد؛ ${result.rem.reduce((a,b)=>a+b,0)} قطعه باقی مانده است.`:'محاسبه انجام شد.';$('results').classList.remove('hidden');localStorage.setItem('nik-last-input',JSON.stringify({L,W,t,stock,k,d,blade,global,priority,parts,material:$('material').value}));}catch(e){$('status').textContent=e.message;$('results').classList.add('hidden')}}
 function render(r){const rem=r.rem.reduce((a,b)=>a+b,0),areaUsed=r.used*r.sheetArea,eff=areaUsed?r.partArea/areaUsed*100:0,partWeight=r.partArea*r.thickness*r.density/1e6,kerfWeight=r.kerfArea*r.thickness*r.density/1e6,remWeight=Math.max(0,(areaUsed-r.partArea-r.kerfArea)*r.thickness*r.density/1e6);$('stats').innerHTML=[['ورق مصرفی',`${r.used} / ${r.stock}`],['تولید شده',`${r.placed} / ${r.total}`],['بازده سطح قطعات',`${eff.toFixed(1)}٪`],['وزن قطعات',`${partWeight.toFixed(2)} kg`],['پرت تیغه تقریبی',`${kerfWeight.toFixed(2)} kg`],['باقیمانده/پرت سطحی',`${remWeight.toFixed(2)} kg`],['وزن هر ورق',`${r.sheetWeight.toFixed(2)} kg`],['قطعات باقیمانده',`${rem}`]].map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');$('summary').innerHTML=r.parts.map((p,i)=>{let made=p.qty-r.rem[i];const placed=r.placements.filter(x=>x.i===i);const turned=placed.filter(x=>x.rot).length;const orient=turned===0?'مستقیم':turned===placed.length?'چرخیده':'ترکیبی';return `<tr><td>${esc(p.code)}</td><td>${p.qty}</td><td>${made}</td><td>${r.rem[i]}</td><td>${orient}</td></tr>`}).join('');drawMaps(r)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function drawMaps(r){
