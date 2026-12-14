@@ -31,7 +31,6 @@ function packOneTrial(input,L,W,blade,kerf,stock,orderMode,strategy){
  return {parts,rem,placements,remainders,cutLines,used,partArea,kerfArea,cuts,rotations,orderMode,strategy,placed:placements.length};
 }
 function optimize(parts,L,W,blade,kerf,stock,priority='waste'){
- // Compare all order/split trials using the operator's selected objective.
  const orders=[0,1,2,3,4,5,7,8,9,11,12],strategies=[0,1,2,3,4];
  let best=null;
  const remQuality=r=>{
@@ -40,33 +39,33 @@ function optimize(parts,L,W,blade,kerf,stock,priority='waste'){
  };
  const better=(a,b)=>{
   if(!b)return true;
-  // All priorities first maximize produced parts, then minimize stock sheets.
   if(a.placed!==b.placed)return a.placed>b.placed;
   if(a.used!==b.used)return a.used<b.used;
-  if(Math.abs(a.partArea-b.partArea)>eps)return a.partArea>b.partArea;
   const aq=remQuality(a),bq=remQuality(b);
   if(priority==='cuts'){
    if(a.cuts!==b.cuts)return a.cuts<b.cuts;
+   if(aq.count!==bq.count)return aq.count<bq.count;
    if(Math.abs(aq.largest-bq.largest)>eps)return aq.largest>bq.largest;
-   if(Math.abs(aq.concentration-bq.concentration)>eps)return aq.concentration>bq.concentration;
-   return aq.count<bq.count;
-  }
-  if(priority==='balanced'){
-   // Blend usable-remnant quality with fewer cuts; neither criterion dominates alone.
+   if(Math.abs(a.partArea-b.partArea)>eps)return a.partArea>b.partArea;
+  }else if(priority==='balanced'){
    const sheetArea=Math.max(eps,L*W);
    const score=r=>{
     const q=remQuality(r);
-    const remScore=.55*(q.largest/sheetArea)+.25*(q.concentration/(sheetArea*sheetArea))-.02*q.count;
-    const cutScore=1/(1+Math.max(0,r.cuts));
-    return .6*remScore+.4*cutScore;
+    const rem=q.largest/sheetArea*.45+
+      q.concentration/(sheetArea*sheetArea)*.20-
+      q.count*.015;
+    const cut=1/(1+Math.max(0,r.cuts));
+    return .55*rem+.45*cut;
    };
    const as=score(a),bs=score(b);
    if(Math.abs(as-bs)>1e-12)return as>bs;
    if(a.cuts!==b.cuts)return a.cuts<b.cuts;
+   if(Math.abs(a.partArea-b.partArea)>eps)return a.partArea>b.partArea;
   }else{
    if(Math.abs(aq.largest-bq.largest)>eps)return aq.largest>bq.largest;
    if(Math.abs(aq.concentration-bq.concentration)>eps)return aq.concentration>bq.concentration;
    if(aq.count!==bq.count)return aq.count<bq.count;
+   if(Math.abs(a.partArea-b.partArea)>eps)return a.partArea>b.partArea;
   }
   return a.cuts<b.cuts;
  };
