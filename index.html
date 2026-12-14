@@ -29,6 +29,7 @@
 <label>چگالی (kg/m³)<input id="density" type="number" value="7850" min="1" step="1"></label>
 <label>حداکثر عرض برش تیغه دستگاه (mm)<input id="blade" type="number" value="2000" min="1" max="2000"></label>
 <label>چرخش قطعات<select id="rotate"><option value="yes">مجاز</option><option value="no">غیرمجاز</option></select></label>
+<label>اولویت بهینه‌سازی<select id="optimizationPriority"><option value="waste" selected>کمترین پرت و بهترین چیدمان</option><option value="cuts">بهترین مسیر برش / کمترین تعداد برش</option><option value="balanced">حالت متعادل</option></select></label>
 </div><p class="hint">با انتخاب جنس، چگالی به‌صورت خودکار تنظیم می‌شود؛ در حالت «چگالی دلخواه» می‌توانید مقدار را دستی وارد کنید.</p></section>
 <section class="panel" id="partsPanel"><div class="sectionhead"><h2>۲. قطعات سفارش</h2><button id="addPart" class="secondary add-part-button" type="button" aria-label="افزودن ردیف قطعه جدید">＋ افزودن قطعه</button></div>
 <div class="tablewrap"><table><thead><tr><th>کد</th><th>طول</th><th>عرض</th><th>تعداد</th><th>چرخش</th><th></th></tr></thead><tbody id="parts"></tbody></table></div>
